@@ -1,0 +1,2925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GBC-Lab 生图网站使用技巧课程：注册登录、主要页面、提示词反应堆、JSON 与常用 AI 生图工作流。">
+  <title>GBC-Lab 生图网站使用技巧</title>
+
+  <!-- === TYPOGRAPHY: Capsule 的西文与中文配对 === -->
+  <link href="fonts/google/font.css" rel="stylesheet">
+  <link href="fonts/yozai/font.css" rel="stylesheet">
+
+  <style>
+    /* ===========================================
+       CAPSULE THEME TOKENS
+       修改这些变量即可统一调整整套演示稿
+       =========================================== */
+    :root {
+      --cream: #F5F5F0;
+      --ink: #1A1A1A;
+      --outline: #1E1E1E;
+      --white: #FFFFFF;
+      --coral: #E85D4E;
+      --lime: #C4D94E;
+      --lavender: #C5B5E0;
+      --sky: #8BB4F7;
+      --violet: #A06CE8;
+      --yellow: #F2D160;
+      --peach: #F5B895;
+      --mint: #A8E6CF;
+      --shadow: rgba(26, 26, 26, 0.08);
+      --stage-bg: #D9D8D1;
+      --slide-bg: var(--cream);
+      --font-display: "Bodoni Moda", "ZCOOL XiaoWei", serif;
+      --font-body: "Space Grotesk", "Yozai", sans-serif;
+      --font-mono: "Noto Sans Mono", "SFMono-Regular", Consolas, monospace;
+      --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ===========================================
+       RESET
+       =========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+
+    /* 1. Lock the browser viewport */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 2. Full-window deck viewport */
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    /* 3. Fixed 16:9 design canvas.
+       JavaScript sets transform: translate(...) scale(...). */
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    /* 4. Slides stack inside the fixed stage.
+       Content must be laid out at 1920×1080, not reflowed per device. */
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    /* 5. Keep media inside authored slide bounds */
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    /* 6. Presentation chrome stays outside the slide design system */
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+
+    /* 7. Print one fixed-size slide per page */
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls {
+            display: none !important;
+        }
+    }
+
+    /* 8. Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.2s !important;
+        }
+    }
+
+    /* ===========================================
+       BASE SLIDE SURFACE
+       Capsule 的奶油纸面、彩色光晕与颗粒质感
+       =========================================== */
+    body {
+      color: var(--ink);
+      font-family: var(--font-body);
+    }
+
+    .slide {
+      padding: 70px 92px 72px;
+      background:
+        radial-gradient(ellipse at 8% 12%, rgba(242, 209, 96, 0.18), transparent 34%),
+        radial-gradient(ellipse at 92% 82%, rgba(139, 180, 247, 0.14), transparent 36%),
+        var(--cream);
+      transition: opacity 0.45s ease;
+    }
+
+    .slide:nth-child(3n + 2) {
+      background:
+        radial-gradient(ellipse at 88% 10%, rgba(196, 217, 78, 0.15), transparent 32%),
+        radial-gradient(ellipse at 10% 88%, rgba(232, 93, 78, 0.10), transparent 34%),
+        var(--cream);
+    }
+
+    .slide:nth-child(3n) {
+      background:
+        radial-gradient(ellipse at 12% 12%, rgba(197, 181, 224, 0.18), transparent 34%),
+        radial-gradient(ellipse at 88% 88%, rgba(168, 230, 207, 0.17), transparent 34%),
+        var(--cream);
+    }
+
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.04;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    }
+
+    /* ===========================================
+       TYPOGRAPHY
+       =========================================== */
+    h1,
+    h2,
+    h3,
+    .display,
+    .stat-number,
+    .step-number {
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: 112px;
+      line-height: 0.98;
+    }
+
+    h2 {
+      font-size: 72px;
+      line-height: 1.02;
+    }
+
+    h3 {
+      font-size: 36px;
+      line-height: 1.15;
+    }
+
+    p,
+    li {
+      font-size: 27px;
+      line-height: 1.58;
+    }
+
+    .muted {
+      color: rgba(26, 26, 26, 0.64);
+    }
+
+    .small {
+      font-size: 22px;
+      line-height: 1.55;
+    }
+
+    .tiny {
+      font-size: 19px;
+      line-height: 1.45;
+    }
+
+    .eyebrow,
+    .section-tag,
+    .mini-pill,
+    .status-pill,
+    .confetti-pill {
+      font-family: var(--font-body);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    /* ===========================================
+       REUSABLE CAPSULE COMPONENTS
+       所有承载内容的容器均保留胶囊几何、2px 描边与硬偏移阴影
+       =========================================== */
+    .section-tag,
+    .mini-pill,
+    .status-pill,
+    .formula-pill,
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .section-tag {
+      padding: 10px 24px;
+      font-size: 19px;
+      background: var(--lavender);
+    }
+
+    .mini-pill {
+      padding: 9px 18px;
+      font-size: 17px;
+      background: var(--white);
+    }
+
+    .status-pill {
+      padding: 8px 16px;
+      font-size: 16px;
+      background: var(--lime);
+    }
+
+    .status-pill.pending {
+      background: var(--peach);
+    }
+
+    .pill-card {
+      position: relative;
+      border: 2px solid var(--outline);
+      border-radius: 32px;
+      background: var(--white);
+      box-shadow: 8px 8px 0 var(--shadow);
+    }
+
+    .visual-frame {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--outline);
+      border-radius: 32px;
+      background: linear-gradient(135deg, var(--lavender), var(--sky), var(--mint));
+      box-shadow: 12px 12px 0 var(--shadow);
+    }
+
+    .visual-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .visual-frame.contain img {
+      object-fit: contain;
+      background: #fff;
+    }
+
+    .caption-pill {
+      position: absolute;
+      left: 24px;
+      bottom: 22px;
+      z-index: 2;
+      padding: 10px 18px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 18px;
+      font-weight: 600;
+      box-shadow: 4px 4px 0 var(--shadow);
+    }
+
+    .icon-disc {
+      display: grid;
+      flex: 0 0 auto;
+      width: 64px;
+      height: 64px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--coral);
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .icon-disc.lime { background: var(--lime); }
+    .icon-disc.sky { background: var(--sky); }
+    .icon-disc.violet { background: var(--violet); }
+    .icon-disc.yellow { background: var(--yellow); }
+    .icon-disc.mint { background: var(--mint); }
+    .icon-disc.peach { background: var(--peach); }
+
+    .accent-line {
+      width: 72px;
+      height: 6px;
+      margin-top: 24px;
+      border-radius: 9999px;
+      background: var(--coral);
+    }
+
+    .slide-header {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 36px;
+      margin-bottom: 44px;
+    }
+
+    .slide-header .title-wrap {
+      flex: 1;
+      min-width: 0;
+      max-width: 1450px;
+    }
+
+    .slide-header h2 {
+      margin-top: 24px;
+      line-height: .99;
+    }
+
+    .slide-kicker {
+      max-width: 330px;
+      padding-bottom: 8px;
+      text-align: right;
+      font-size: 22px;
+      line-height: 1.45;
+      color: rgba(26, 26, 26, 0.58);
+    }
+
+    .slide:not(.section-lead) .slide-header .section-tag {
+      padding: 9px 22px;
+      font-size: 17px;
+    }
+
+    .slide:not(.section-lead) .slide-header h2 {
+      font-size: 68px;
+    }
+
+    /* ===========================================
+       FOUR PART OPENERS · CHAPTER HIERARCHY
+       四个章节首页使用更大的章节胶囊、标题与淡色编号水印；
+       章节内普通页面继续沿用轻量标题样式。
+       =========================================== */
+    .section-lead::after {
+      content: attr(data-part);
+      position: absolute;
+      right: 86px;
+      top: 20px;
+      z-index: 0;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 218px;
+      font-weight: 800;
+      line-height: 1;
+      opacity: .045;
+      pointer-events: none;
+    }
+
+    .section-lead .slide-header {
+      margin-bottom: 48px;
+    }
+
+    .section-lead .section-tag {
+      padding: 14px 30px;
+      box-shadow: 6px 6px 0 var(--shadow);
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .section-lead .slide-header h2 {
+      margin-top: 27px;
+      font-size: 84px;
+      line-height: .95;
+    }
+
+    .section-lead[data-part="01"] .section-tag { background: var(--coral); }
+    .section-lead[data-part="02"] .section-tag { background: var(--sky); }
+    .section-lead[data-part="03"] .section-tag { background: var(--lavender); }
+    .section-lead[data-part="04"] .section-tag { background: var(--lime); }
+
+    /* ===========================================
+       DECORATIVE PILL WALLPAPER
+       仅作氛围，不承载关键信息，因此不加阴影
+       =========================================== */
+    .confetti-pill {
+      position: absolute;
+      z-index: 0;
+      display: grid;
+      min-width: 92px;
+      height: 48px;
+      padding: 0 22px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      color: var(--ink);
+      font-size: 16px;
+      white-space: nowrap;
+    }
+
+    .confetti-pill.circle {
+      min-width: 62px;
+      width: 62px;
+      height: 62px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    /* ===========================================
+       ANIMATIONS
+       编辑杂志式错落入场，并保留 reduced-motion 支持
+       =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition:
+        opacity 0.6s var(--ease-out-expo),
+        transform 0.7s var(--ease-spring);
+      transition-delay: var(--delay, 0s);
+    }
+
+    .slide.visible .reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .float-slow {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-12px) rotate(var(--rot, 0deg)); }
+    }
+
+    /* ===========================================
+       SLIDE 01: COVER
+       =========================================== */
+    .cover-slide {
+      padding: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .cover-core {
+      position: relative;
+      z-index: 2;
+      width: 1280px;
+    }
+
+    .cover-title-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 34px;
+      padding: 16px 42px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--yellow);
+      box-shadow: 6px 6px 0 var(--shadow);
+      font-size: 21px;
+      font-weight: 650;
+      letter-spacing: 0.12em;
+    }
+
+    .cover-slide h1 {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .cover-slide .subtitle {
+      margin-top: 32px;
+      font-size: 29px;
+      letter-spacing: 0.04em;
+      color: rgba(26, 26, 26, 0.64);
+    }
+
+    .cover-orbit {
+      position: absolute;
+      left: 132px;
+      bottom: 92px;
+      z-index: 2;
+      display: grid;
+      width: 146px;
+      height: 146px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 8px 8px 0 var(--shadow);
+      font-family: var(--font-display);
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.08;
+    }
+
+    /* ===========================================
+       SLIDE 02: FEATURE MAP
+       =========================================== */
+    .feature-map {
+      display: grid;
+      grid-template-columns: 670px 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .feature-card {
+      min-height: 236px;
+      padding: 26px;
+    }
+
+    .feature-card h3 {
+      margin: 18px 0 10px;
+      font-size: 31px;
+    }
+
+    .feature-card p {
+      font-size: 21px;
+      line-height: 1.48;
+      color: rgba(26, 26, 26, 0.66);
+    }
+
+    .home-frame {
+      height: 590px;
+    }
+
+    /* ===========================================
+       SLIDE 03: INFINITE CANVAS
+       =========================================== */
+    .canvas-layout {
+      display: grid;
+      grid-template-columns: 1190px 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .canvas-frame {
+      height: 655px;
+    }
+
+    .canvas-frame img {
+      object-position: center;
+    }
+
+    .canvas-notes {
+      display: grid;
+      gap: 20px;
+    }
+
+    .note-pill {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      min-height: 132px;
+      padding: 24px 26px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--white);
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+
+    .note-pill strong {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--font-display);
+      font-size: 29px;
+    }
+
+    .note-pill span {
+      font-size: 20px;
+      line-height: 1.42;
+      color: rgba(26, 26, 26, 0.63);
+    }
+
+    /* ===========================================
+       SLIDE 04: CANVAS COLLABORATION
+       =========================================== */
+    .collab-layout {
+      display: grid;
+      grid-template-columns: 650px 1fr;
+      gap: 46px;
+      align-items: stretch;
+    }
+
+    .collab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .collab-card {
+      padding: 25px;
+    }
+
+    .collab-card h3 {
+      margin: 16px 0 10px;
+      font-size: 30px;
+    }
+
+    .collab-card p {
+      font-size: 20px;
+      line-height: 1.47;
+      color: rgba(26, 26, 26, 0.64);
+    }
+
+    .reference-frame {
+      height: 594px;
+    }
+
+    /* ===========================================
+       SLIDE 05: MODELS
+       =========================================== */
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .model-card {
+      min-height: 620px;
+      padding: 30px 28px;
+    }
+
+    .model-card .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .model-card h3 {
+      min-height: 86px;
+      margin: 24px 0 14px;
+      font-size: 38px;
+    }
+
+    .model-card .model-desc {
+      min-height: 116px;
+      font-size: 22px;
+      line-height: 1.48;
+      color: rgba(26, 26, 26, 0.66);
+    }
+
+    .model-facts {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .model-fact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--cream);
+      font-size: 18px;
+    }
+
+    .model-fact strong {
+      font-size: 18px;
+    }
+
+    .model-tip {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 26px;
+      padding: 14px 18px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--yellow);
+      font-size: 18px;
+      text-align: center;
+    }
+
+    /* ===========================================
+       SLIDE 06: PARTICLE MECHANISM
+       =========================================== */
+    .particle-layout {
+      display: grid;
+      grid-template-columns: 1fr 760px 1fr;
+      gap: 38px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .particle-column {
+      display: grid;
+      gap: 22px;
+    }
+
+    .rule-card {
+      min-height: 176px;
+      padding: 25px 28px;
+    }
+
+    .rule-card h3 {
+      margin-bottom: 12px;
+      font-size: 31px;
+    }
+
+    .rule-card p {
+      font-size: 21px;
+      line-height: 1.5;
+      color: rgba(26, 26, 26, 0.66);
+    }
+
+    .particle-core {
+      display: grid;
+      place-items: center;
+    }
+
+    .particle-orbit {
+      position: relative;
+      width: 650px;
+      height: 520px;
+      border: 2px dashed var(--outline);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .particle-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      display: grid;
+      width: 210px;
+      height: 210px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 8px 8px 0 var(--shadow);
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .particle-center strong {
+      font-family: var(--font-display);
+      font-size: 42px;
+      line-height: 1;
+    }
+
+    .particle-center span {
+      display: block;
+      margin-top: 8px;
+      font-size: 19px;
+      font-weight: 600;
+    }
+
+    .orbit-node {
+      position: absolute;
+      display: grid;
+      min-width: 170px;
+      min-height: 70px;
+      padding: 10px 18px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      box-shadow: 6px 6px 0 var(--shadow);
+      font-size: 21px;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .orbit-node.n1 { left: 8px; top: 90px; background: var(--yellow); transform: rotate(-8deg); }
+    .orbit-node.n2 { right: 4px; top: 94px; background: var(--sky); transform: rotate(8deg); }
+    .orbit-node.n3 { left: 20px; bottom: 66px; background: var(--peach); transform: rotate(7deg); }
+    .orbit-node.n4 { right: 2px; bottom: 58px; background: var(--lavender); transform: rotate(-6deg); }
+
+    .particle-footnote {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 20px;
+      color: rgba(26, 26, 26, 0.62);
+    }
+
+    /* ===========================================
+       SLIDE 07: GENERATION WORKFLOW
+       =========================================== */
+    .workflow-layout {
+      display: grid;
+      grid-template-columns: 850px 1fr;
+      gap: 46px;
+      align-items: center;
+    }
+
+    .result-frame {
+      height: 645px;
+    }
+
+    .workflow-steps {
+      display: grid;
+      gap: 15px;
+    }
+
+    .workflow-step {
+      display: flex;
+      min-height: 111px;
+      align-items: center;
+      gap: 22px;
+      padding: 18px 25px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--white);
+      box-shadow: 5px 5px 0 var(--shadow);
+    }
+
+    .step-number {
+      display: grid;
+      flex: 0 0 auto;
+      width: 66px;
+      height: 66px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--coral);
+      font-size: 30px;
+    }
+
+    .workflow-step:nth-child(2) .step-number { background: var(--lime); }
+    .workflow-step:nth-child(3) .step-number { background: var(--sky); }
+    .workflow-step:nth-child(4) .step-number { background: var(--yellow); }
+    .workflow-step:nth-child(5) .step-number { background: var(--lavender); }
+
+    .workflow-step strong {
+      display: block;
+      margin-bottom: 3px;
+      font-family: var(--font-display);
+      font-size: 26px;
+    }
+
+    .workflow-step span {
+      font-size: 18px;
+      line-height: 1.35;
+      color: rgba(26, 26, 26, 0.62);
+    }
+
+    /* ===========================================
+       SLIDE 08: PROMPT TIPS
+       =========================================== */
+    .prompt-formula {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 6px auto 34px;
+    }
+
+    .formula-pill {
+      min-width: 150px;
+      min-height: 62px;
+      padding: 12px 22px;
+      background: var(--white);
+      box-shadow: 4px 4px 0 var(--shadow);
+      font-size: 22px;
+      font-weight: 650;
+    }
+
+    .formula-plus {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 800;
+    }
+
+    .prompt-compare {
+      display: grid;
+      grid-template-columns: 1fr 1.55fr;
+      gap: 28px;
+    }
+
+    .prompt-card {
+      min-height: 425px;
+      padding: 32px 34px;
+    }
+
+    .prompt-card h3 {
+      margin-bottom: 20px;
+      font-size: 38px;
+    }
+
+    .prompt-box {
+      min-height: 170px;
+      padding: 24px 26px;
+      border: 2px solid var(--outline);
+      border-radius: 32px;
+      background: var(--cream);
+      font-size: 25px;
+      line-height: 1.6;
+    }
+
+    .prompt-card.good .prompt-box {
+      background: rgba(168, 230, 207, 0.35);
+    }
+
+    .prompt-lessons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    /* ===========================================
+       SLIDE 09: PROMPT REACTOR
+       =========================================== */
+    .reactor-layout {
+      display: grid;
+      grid-template-columns: 520px 1fr;
+      gap: 58px;
+      align-items: center;
+    }
+
+    .reactor-visual {
+      position: relative;
+      height: 620px;
+    }
+
+    .reactor-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      display: grid;
+      width: 250px;
+      height: 250px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--violet);
+      box-shadow: 12px 12px 0 var(--shadow);
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .reactor-center strong {
+      font-family: var(--font-display);
+      font-size: 46px;
+      line-height: 1.02;
+    }
+
+    .reactor-center span {
+      display: block;
+      margin-top: 10px;
+      font-size: 18px;
+    }
+
+    .reactor-chip {
+      position: absolute;
+      display: grid;
+      min-width: 150px;
+      min-height: 66px;
+      padding: 10px 20px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      box-shadow: 5px 5px 0 var(--shadow);
+      font-size: 21px;
+      font-weight: 650;
+    }
+
+    .reactor-chip.c1 { left: 6px; top: 78px; background: var(--coral); transform: rotate(-12deg); }
+    .reactor-chip.c2 { right: 0; top: 70px; background: var(--lime); transform: rotate(10deg); }
+    .reactor-chip.c3 { left: -8px; top: 276px; background: var(--sky); transform: rotate(8deg); }
+    .reactor-chip.c4 { right: -6px; top: 278px; background: var(--yellow); transform: rotate(-8deg); }
+    .reactor-chip.c5 { left: 16px; bottom: 66px; background: var(--peach); transform: rotate(-8deg); }
+    .reactor-chip.c6 { right: 4px; bottom: 56px; background: var(--mint); transform: rotate(10deg); }
+
+    .reactor-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .reactor-step {
+      min-height: 288px;
+      padding: 28px;
+    }
+
+    .reactor-step .big-num {
+      font-family: var(--font-display);
+      font-size: 58px;
+      font-weight: 800;
+      color: var(--coral);
+    }
+
+    .reactor-step:nth-child(2) .big-num { color: #708d1e; }
+    .reactor-step:nth-child(3) .big-num { color: #376ab7; }
+
+    .reactor-step h3 {
+      margin: 10px 0 14px;
+      font-size: 33px;
+    }
+
+    .reactor-step p {
+      font-size: 21px;
+      line-height: 1.48;
+      color: rgba(26, 26, 26, 0.65);
+    }
+
+    .reactor-tip {
+      padding: 22px 28px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--yellow);
+      box-shadow: 6px 6px 0 var(--shadow);
+      font-size: 22px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    /* ===========================================
+       SLIDE 10: SUMMARY
+       =========================================== */
+    .summary-slide {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      text-align: center;
+    }
+
+    .summary-core {
+      position: relative;
+      z-index: 2;
+      width: 1500px;
+    }
+
+    .summary-title {
+      margin-top: 24px;
+      font-size: 92px;
+      line-height: 1.06;
+    }
+
+    .summary-equation {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 38px 0 34px;
+    }
+
+    .summary-equation .formula-pill:nth-child(1) { background: var(--coral); }
+    .summary-equation .formula-pill:nth-child(3) { background: var(--lime); }
+    .summary-equation .formula-pill:nth-child(5) { background: var(--sky); }
+    .summary-equation .formula-pill:nth-child(7) { background: var(--lavender); }
+
+    .summary-checklist {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+    }
+
+    .summary-item {
+      min-height: 166px;
+      padding: 24px 18px;
+    }
+
+    .summary-item strong {
+      display: block;
+      margin: 12px 0 8px;
+      font-family: var(--font-display);
+      font-size: 27px;
+    }
+
+    .summary-item span {
+      font-size: 18px;
+      line-height: 1.38;
+      color: rgba(26, 26, 26, 0.62);
+    }
+
+    /* ===========================================
+       DECK CHROME: NAV, COUNTER, EDITOR
+       =========================================== */
+    .stage-dots {
+      position: absolute;
+      right: 28px;
+      top: 50%;
+      z-index: 30;
+      display: grid;
+      gap: 13px;
+      transform: translateY(-50%);
+    }
+
+    .stage-dot {
+      width: 14px;
+      height: 14px;
+      padding: 0;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--white);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .stage-dot.active {
+      background: var(--coral);
+      transform: scale(1.35);
+    }
+
+    .slide-counter {
+      position: absolute;
+      right: 74px;
+      bottom: 28px;
+      z-index: 30;
+      min-width: 102px;
+      padding: 9px 16px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--white);
+      font-size: 17px;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .key-hint {
+      position: absolute;
+      left: 26px;
+      bottom: 28px;
+      z-index: 30;
+      padding: 9px 16px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+    }
+
+    .edit-hotzone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10000;
+      width: 86px;
+      height: 86px;
+      cursor: pointer;
+      display: none !important;
+    }
+
+    .edit-toggle,
+    .save-copy {
+      position: fixed;
+      top: 18px;
+      z-index: 10001;
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 4px 4px 0 var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      display: none !important;
+    }
+
+    .edit-toggle { left: 18px; }
+    .save-copy { left: 76px; background: var(--mint); }
+
+    .edit-toggle.show,
+    .edit-toggle.active,
+    .save-copy.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .edit-toggle:hover,
+    .save-copy:hover {
+      transform: translateY(-2px);
+    }
+
+    body.editing [data-editable="true"] {
+      outline: 2px dashed rgba(231, 98, 80, 0.28);
+      outline-offset: 3px;
+      cursor: text;
+    }
+
+    body.editing [data-editable="true"]:hover,
+    body.editing [data-editable="true"]:focus {
+      outline-color: var(--coral);
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ===========================================
+       COURSE DECK EXTENSIONS
+       从组件实验室沉淀出的标题、镜头、对比、反应堆与校验器
+       =========================================== */
+    .course-map {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 26px;
+      margin-top: 56px;
+    }
+
+    .course-card {
+      min-height: 570px;
+      padding: 34px 30px;
+    }
+
+    .course-card .map-no {
+      font-family: var(--font-display);
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .course-card h3 {
+      margin: 58px 0 18px;
+      font-size: 39px;
+    }
+
+    .course-card p {
+      font-size: 22px;
+      color: rgba(26,26,26,.64);
+    }
+
+    .course-route {
+      position: absolute;
+      left: 30px;
+      right: 30px;
+      bottom: 34px;
+      height: 18px;
+      overflow: hidden;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--cream);
+    }
+
+    .course-route::after {
+      content: "";
+      display: block;
+      width: var(--route, 60%);
+      height: 100%;
+      border-right: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--route-color, var(--coral));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .9s var(--ease-out-expo) .35s;
+    }
+
+    .slide.visible .course-route::after { transform: scaleX(1); }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+
+    .auth-card {
+      min-height: 670px;
+      padding: 18px;
+    }
+
+    .auth-card .visual-frame { height: 555px; }
+    .auth-card .visual-frame img { object-fit: cover; object-position: center; }
+
+    .auth-card footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px 8px 0;
+    }
+
+    .auth-card footer strong {
+      font-family: var(--font-display);
+      font-size: 30px;
+    }
+
+    .walkthrough-layout {
+      display: grid;
+      grid-template-columns: 1.36fr .64fr;
+      gap: 38px;
+      height: 710px;
+    }
+
+    .walkthrough-player {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--outline);
+      border-radius: 32px;
+      background: #111;
+      box-shadow: 12px 12px 0 var(--shadow);
+    }
+
+    .walkthrough-topbar {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      top: 20px;
+      z-index: 8;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .walkthrough-topbar .mini-pill { background: rgba(255,255,255,.92); }
+
+    .walkthrough-scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.035);
+      transition: opacity .54s ease, transform .9s var(--ease-out-expo);
+    }
+
+    .walkthrough-scene.active { opacity: 1; transform: scale(1); z-index: 2; }
+    .walkthrough-scene img { width: 100%; height: 100%; object-fit: cover; }
+    .walkthrough-scene.email img { object-fit: contain; background: #fff; }
+
+    .mock-auth-scene,
+    .mock-success-scene {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 20% 20%, rgba(139,180,247,.25), transparent 28%), #fff;
+    }
+
+    .mock-form {
+      width: 500px;
+      padding: 42px;
+      border: 2px solid var(--outline);
+      border-radius: 28px;
+      background: #fff;
+      box-shadow: 10px 10px 0 rgba(26,26,26,.1);
+    }
+
+    .mock-form h3 { margin-bottom: 8px; font-size: 40px; }
+    .mock-form p { margin-bottom: 22px; color: rgba(26,26,26,.52); font-size: 20px; }
+
+    .mock-field {
+      height: 58px;
+      margin: 13px 0;
+      padding: 14px 18px;
+      border: 2px solid rgba(26,26,26,.14);
+      border-radius: 12px;
+      color: rgba(26,26,26,.66);
+      font-size: 19px;
+    }
+
+    .mock-submit {
+      display: grid;
+      height: 58px;
+      margin-top: 20px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .mock-success {
+      display: grid;
+      width: 300px;
+      height: 300px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 12px 12px 0 var(--shadow);
+      font-family: var(--font-display);
+      font-size: 52px;
+      font-weight: 800;
+    }
+
+    .walkthrough-side { display: grid; gap: 17px; }
+
+    .walkthrough-step {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 18px;
+      align-items: center;
+      min-height: 150px;
+      padding: 22px;
+      border: 2px solid var(--outline);
+      border-radius: 30px;
+      background: rgba(255,255,255,.78);
+      opacity: .52;
+      transition: opacity .28s ease, transform .28s ease, background .28s ease;
+    }
+
+    .walkthrough-step.active { opacity: 1; transform: translateX(-8px); background: var(--yellow); }
+
+    .walkthrough-step .step-node {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: #fff;
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .walkthrough-step strong { display: block; margin-bottom: 6px; font-size: 23px; }
+    .walkthrough-step span { font-size: 18px; color: rgba(26,26,26,.64); }
+
+    .page-overview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      margin-top: 82px;
+    }
+
+    .page-overview .pill-card { min-height: 520px; padding: 38px; }
+    .page-overview h3 { margin: 58px 0 18px; font-size: 47px; }
+    .page-overview p { font-size: 24px; color: rgba(26,26,26,.64); }
+
+    .feature-layout {
+      display: grid;
+      grid-template-columns: 1.35fr .65fr;
+      gap: 42px;
+      height: 690px;
+    }
+
+    .semantic-screen { position: relative; min-width: 0; height: 100%; }
+    .semantic-screen .visual-frame { height: 100%; background: #fff; }
+    .semantic-screen img { transition: transform .9s var(--ease-out-expo); will-change: transform; }
+    .semantic-screen[data-focus="1"] img { transform: scale(1); transform-origin: center; }
+    .semantic-screen[data-focus="2"] img { transform: scale(1.45); transform-origin: 50% 31%; }
+    .semantic-screen[data-focus="3"] img { transform: scale(1.48); transform-origin: 72% 76%; }
+    .semantic-screen[data-semantic-page="home"][data-focus="3"] img { transform: scale(1.50); transform-origin: 0% 64%; }
+    .semantic-screen[data-semantic-page="projects"][data-focus="2"] img { transform: scale(1.56); transform-origin: 0% 27%; }
+    .semantic-screen[data-semantic-page="canvas"][data-focus="2"] img { transform: scale(1.76); transform-origin: 38% 93%; }
+    .semantic-screen[data-semantic-page="canvas"] img { object-fit: contain; background: #fff; }
+    .semantic-screen[data-semantic-page="canvas"][data-focus="3"] img { transform: scale(1.38); transform-origin: 100% 86%; }
+
+    .focus-hotspot {
+      position: absolute;
+      z-index: 5;
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 2px solid var(--outline);
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 5px 5px 0 var(--shadow);
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      animation: hotspotPulse 2s ease-in-out infinite;
+    }
+
+    .focus-hotspot.h1 { left: 6%; top: 12%; }
+    .focus-hotspot.h2 { left: 47%; top: 28%; background: var(--coral); }
+    .focus-hotspot.h3 { right: 14%; bottom: 18%; background: var(--lime); }
+    .semantic-screen[data-semantic-page="home"] .focus-hotspot.h3 { left: 4%; right: auto; top: 54%; bottom: auto; }
+    .semantic-screen[data-semantic-page="projects"] .focus-hotspot.h2 { left: 4%; top: 18%; }
+    .semantic-screen[data-semantic-page="canvas"] .focus-hotspot.h2 { left: 37%; top: auto; bottom: 7%; }
+    .semantic-screen[data-semantic-page="canvas"] .focus-hotspot.h3 { right: 3%; top: 18%; bottom: auto; }
+    @keyframes hotspotPulse { 50% { transform: translateY(-4px) scale(1.04); } }
+
+    .feature-notes { display: grid; gap: 18px; }
+
+    .feature-note {
+      min-height: 165px;
+      padding: 25px 28px;
+      cursor: pointer;
+      transition: transform .22s ease, background .22s ease;
+    }
+
+    .feature-note.active { transform: translateX(-9px); background: var(--yellow); }
+    .feature-note .label { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 700; letter-spacing: .1em; }
+    .feature-note h3 { margin-bottom: 7px; font-size: 31px; }
+    .feature-note p { font-size: 20px; line-height: 1.45; color: rgba(26,26,26,.64); }
+
+    .canvas-demo {
+      position: relative;
+      height: 690px;
+      overflow: hidden;
+      border: 2px solid var(--outline);
+      border-radius: 32px;
+      background: #fff;
+      box-shadow: 12px 12px 0 var(--shadow);
+    }
+
+    .canvas-demo > img { width: 100%; height: 100%; object-fit: cover; }
+
+    .simulated-panel {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 31%;
+      height: 100%;
+      padding: 38px 28px;
+      border-left: 2px solid var(--outline);
+      background: rgba(255,255,255,.98);
+      clip-path: inset(0 0 0 var(--clip, 0%));
+    }
+
+    .simulated-panel h3 { margin: 86px 0 10px; }
+
+    .simulated-input {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 26px;
+      height: 230px;
+      padding: 25px;
+      border: 2px solid var(--outline);
+      border-radius: 30px;
+      background: #fff;
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+
+    .simulated-input p { font-size: 19px; color: rgba(26,26,26,.42); }
+    .input-toolbar { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; gap: 9px; }
+    .canvas-slider { position: absolute; left: 50%; bottom: 20px; z-index: 6; width: 460px; height: 34px; transform: translateX(-50%); accent-color: var(--coral); cursor: ew-resize; }
+    .compare-label { position: absolute; top: 22px; z-index: 6; padding: 9px 18px; border: 2px solid var(--outline); border-radius: 9999px; background: var(--yellow); font-size: 17px; font-weight: 700; }
+    .compare-label.left { left: 24px; }
+    .compare-label.right { right: 24px; background: var(--mint); }
+
+    .input-stage {
+      position: relative;
+      width: 1000px;
+      height: 440px;
+      margin: 96px auto 0;
+      padding: 38px;
+      border: 2px solid var(--outline);
+      border-radius: 42px;
+      background: var(--white);
+      box-shadow: 12px 12px 0 var(--shadow);
+    }
+
+    .input-stage textarea { width: 100%; height: 220px; border: 0; resize: none; outline: 0; background: transparent; font-size: 26px; line-height: 1.55; }
+    .input-stage footer { display: flex; justify-content: space-between; gap: 18px; }
+    .input-stage footer > div { display: flex; gap: 12px; }
+
+    .anatomy-callout {
+      position: absolute;
+      width: 335px;
+      min-height: 118px;
+      padding: 20px 26px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--white);
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+
+    .anatomy-callout strong { display: block; font-family: var(--font-display); font-size: 28px; }
+    .anatomy-callout span { font-size: 18px; color: rgba(26,26,26,.62); }
+    .anatomy-callout.c1 { left: -365px; top: 34px; background: var(--coral); }
+    .anatomy-callout.c2 { right: -365px; top: 34px; background: var(--sky); }
+    .anatomy-callout.c3 { left: -365px; bottom: 34px; background: var(--lime); }
+    .anatomy-callout.c4 { right: -365px; bottom: 34px; background: var(--lavender); }
+    .anatomy-callout::after { content: ""; position: absolute; top: 50%; width: 30px; height: 2px; background: var(--outline); }
+    .anatomy-callout.c1::after,
+    .anatomy-callout.c3::after { right: -32px; }
+    .anatomy-callout.c2::after,
+    .anatomy-callout.c4::after { left: -32px; }
+
+    .entry-map {
+      position: relative;
+      height: 650px;
+      margin-top: 18px;
+    }
+
+    .entry-map::before { content: ""; position: absolute; left: 50%; top: 50%; width: 880px; height: 390px; transform: translate(-50%,-50%); border: 3px dashed rgba(26,26,26,.24); border-radius: 50%; }
+    .entry-core { position: absolute; left: 50%; top: 50%; display: grid; width: 250px; height: 250px; place-items: center; transform: translate(-50%,-50%); border: 2px solid var(--outline); border-radius: 50%; background: var(--yellow); box-shadow: 10px 10px 0 var(--shadow); text-align: center; }
+    .entry-core strong { font-family: var(--font-display); font-size: 46px; }
+    .entry-node { position: absolute; display: grid; grid-template-columns: 58px 1fr; gap: 18px; align-items: center; width: 405px; min-height: 132px; padding: 22px 28px; border: 2px solid var(--outline); border-radius: 9999px; background: #fff; box-shadow: 6px 6px 0 var(--shadow); }
+    .entry-node .node-no { display: grid; width: 56px; height: 56px; place-items: center; border: 2px solid var(--outline); border-radius: 50%; background: #fff; font-family: var(--font-display); font-size: 24px; font-weight: 800; }
+    .entry-node strong { display: block; font-size: 24px; }
+    .entry-node span { font-size: 18px; color: rgba(26,26,26,.62); }
+    .entry-node.e1 { left: 70px; top: 62px; background: var(--coral); }
+    .entry-node.e2 { right: 70px; top: 62px; background: var(--sky); }
+    .entry-node.e3 { left: 70px; bottom: 58px; background: var(--lime); }
+    .entry-node.e4 { right: 70px; bottom: 58px; background: var(--lavender); }
+
+    .flow-line { position: relative; display: grid; grid-template-columns: repeat(5,1fr); gap: 28px; margin-top: 70px; }
+    .flow-line::before { content: ""; position: absolute; left: 8%; right: 8%; top: 57px; height: 4px; background: var(--outline); }
+    .flow-node { position: relative; z-index: 1; text-align: center; }
+    .flow-node .step-node { display: grid; width: 114px; height: 114px; margin: 0 auto; place-items: center; border: 2px solid var(--outline); border-radius: 50%; background: var(--node-color, var(--yellow)); box-shadow: 6px 6px 0 var(--shadow); font-family: var(--font-display); font-size: 40px; font-weight: 800; }
+    .flow-node h3 { margin: 28px 0 8px; font-size: 34px; }
+    .flow-node p { font-size: 20px; color: rgba(26,26,26,.64); }
+    .flow-line.compact { gap: 22px; margin-top: 24px; }
+    .flow-line.compact::before { top: 40px; }
+    .flow-line.compact .step-node { width: 80px; height: 80px; font-size: 30px; }
+    .flow-line.compact h3 { margin: 13px 0 5px; font-size: 23px; }
+    .flow-line.compact p { font-size: 16px; }
+
+    .reactor-json-demo { display: grid; grid-template-columns: 430px 1fr; gap: 28px; height: 680px; }
+    .reactor-json-source { display: flex; flex-direction: column; min-width: 0; padding: 18px; border: 2px solid var(--outline); border-radius: 32px; background: #fff; box-shadow: 9px 9px 0 var(--shadow); }
+    .reactor-json-source figure { height: 440px; overflow: hidden; border: 2px solid var(--outline); border-radius: 24px; background: #e9e4d8; }
+    .reactor-json-source figure img { width: 100%; height: 100%; object-fit: contain; }
+    .reactor-json-source h3 { margin: 17px 4px 10px; font-size: 27px; }
+    .reactor-json-steps { display: grid; grid-template-columns: repeat(5,1fr); gap: 7px; }
+    .reactor-json-step { display: grid; min-width: 0; min-height: 72px; padding: 8px 4px; place-items: center; border: 1.5px solid var(--outline); border-radius: 18px; background: var(--cream); text-align: center; }
+    .reactor-json-step b { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; background: var(--step-color,var(--yellow)); font-size: 12px; }
+    .reactor-json-step span { font-size: 12px; font-weight: 700; }
+    .reactor-json-code { display: flex; min-width: 0; height: 680px; flex-direction: column; overflow: hidden; border: 2px solid var(--outline); border-radius: 32px; background: #17191b; box-shadow: 10px 10px 0 var(--shadow); color: #f7f2e8; }
+    .reactor-json-code header { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 24px; border-bottom: 1.5px solid rgba(255,255,255,.24); }
+    .reactor-json-code header strong { color: var(--yellow); font: 700 16px/1 var(--font-mono); letter-spacing: .08em; }
+    .reactor-json-code header span { color: rgba(255,255,255,.58); font-size: 14px; }
+    .reactor-json-code pre { flex: 1; min-height: 0; margin: 0; padding: 22px 26px 34px; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--yellow) rgba(255,255,255,.08); scrollbar-width: thin; font: 13.5px/1.48 var(--font-mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reactor-json-code pre::-webkit-scrollbar { width: 10px; }
+    .reactor-json-code pre::-webkit-scrollbar-track { background: rgba(255,255,255,.06); }
+    .reactor-json-code pre::-webkit-scrollbar-thumb { border: 2px solid #17191b; border-radius: 9999px; background: var(--yellow); }
+
+    .reactor-demo { display: grid; grid-template-columns: .86fr .34fr .8fr; gap: 28px; align-items: center; height: 690px; padding: 34px; border: 2px solid var(--outline); border-radius: 36px; background: #121416; box-shadow: 12px 12px 0 var(--shadow); color: #fff; }
+    .reactor-pane { height: 100%; padding: 30px; border: 2px solid rgba(255,255,255,.55); border-radius: 30px; background: rgba(255,255,255,.04); }
+    .reactor-pane label { display: block; margin-bottom: 18px; color: var(--yellow); font-size: 16px; font-weight: 700; letter-spacing: .12em; }
+    .reactor-pane textarea { width: 100%; height: 220px; padding: 20px; border: 2px solid rgba(255,255,255,.42); border-radius: 24px; resize: none; outline: 0; background: rgba(255,255,255,.05); color: #fff; font-size: 22px; line-height: 1.55; }
+    .reactor-pane.output { overflow: auto; font-size: 19px; line-height: 1.58; color: rgba(255,255,255,.76); }
+    .reactor-pane.output b { color: var(--mint); }
+    .interactive-core { display: grid; width: 190px; height: 190px; margin: 0 auto 34px; place-items: center; border: 2px solid #fff; border-radius: 50%; background: radial-gradient(circle,rgba(139,180,247,.28),transparent 64%); color: var(--mint); font-family: var(--font-display); font-size: 25px; font-weight: 800; transition: transform .42s var(--ease-spring), box-shadow .42s ease; }
+    .interactive-core.firing { transform: scale(1.16) rotate(7deg); box-shadow: 0 0 70px rgba(168,230,207,.45); }
+    .reactor-tokens { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 22px; }
+    .reactor-token { padding: 8px 12px; border: 1.5px solid rgba(255,255,255,.65); border-radius: 9999px; text-align: center; font-size: 14px; transition: transform .38s var(--ease-spring), background .3s ease; }
+    .reactor-token.active { transform: translateY(-8px); background: rgba(242,209,96,.2); }
+
+    .json-structures { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+    .json-structure { min-height: 565px; padding: 38px; }
+    .json-symbol { display: grid; width: 120px; height: 120px; margin-bottom: 26px; place-items: center; border: 2px solid var(--outline); border-radius: 50%; background: var(--yellow); box-shadow: 6px 6px 0 var(--shadow); font-family: var(--font-display); font-size: 60px; font-weight: 800; }
+    .json-structure pre { margin-top: 20px; padding: 23px; border: 2px solid var(--outline); border-radius: 24px; background: #17191b; color: #f7f2e8; font: 18px/1.55 var(--font-mono); font-variant-ligatures: none; white-space: pre-wrap; }
+    .json-structures.array-demo { grid-template-columns: .68fr 1.32fr; height: 680px; }
+    .json-structures.array-demo .json-structure { min-height: 0; height: 680px; padding: 30px; }
+    .json-structures.array-demo .json-symbol { width: 92px; height: 92px; margin-bottom: 18px; font-size: 46px; }
+    .json-array-variants { display: grid; grid-template-columns: .72fr 1.28fr; grid-template-rows: 390px; gap: 14px; margin-top: 17px; }
+    .json-variant { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+    .json-variant strong { display: block; margin-bottom: 7px; font-size: 17px; letter-spacing: .08em; }
+    .json-variant pre { flex: 1; height: auto; margin: 0; padding: 16px 17px; overflow: hidden; font: 14px/1.34 var(--font-mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    .json-table-wrap { overflow: hidden; border: 2px solid var(--outline); border-radius: 32px; background: #fff; box-shadow: 10px 10px 0 var(--shadow); }
+    .json-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .json-table th, .json-table td { padding: 19px 25px; border-right: 2px solid var(--outline); border-bottom: 2px solid var(--outline); text-align: left; font-size: 20px; line-height: 1.32; }
+    .json-table tr:last-child td { border-bottom: 0; }
+    .json-table th:last-child, .json-table td:last-child { border-right: 0; }
+    .json-table th { background: var(--yellow); }
+    .json-table td:first-child { font-family: var(--font-display); font-size: 27px; font-weight: 800; }
+    .json-table code { font: 18px/1.3 var(--font-mono); font-variant-ligatures: none; color: #4e3aa2; }
+
+    .json-rule-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+    .json-rule { min-height: 235px; padding: 26px; }
+    .json-rule h3 { margin-bottom: 11px; font-size: 31px; }
+    .json-rule p { font-size: 20px; }
+    .json-rule code { display: block; margin-top: 13px; padding: 11px 14px; border: 1.5px solid var(--outline); border-radius: 9999px; background: var(--cream); font: 16px/1.3 var(--font-mono); font-variant-ligatures: none; text-align: center; }
+
+    .validator-layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 32px; height: 680px; }
+    .validator-editor { display: flex; flex-direction: column; overflow: hidden; border: 2px solid var(--outline); border-radius: 32px; background: #151719; box-shadow: 12px 12px 0 var(--shadow); }
+    .validator-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 2px solid rgba(255,255,255,.22); color: #fff; }
+    .validator-dots { display: flex; gap: 8px; }
+    .validator-dots i { width: 14px; height: 14px; border: 1.5px solid rgba(255,255,255,.72); border-radius: 50%; }
+    #jsonInput { flex: 1; width: 100%; padding: 26px 30px; border: 0; resize: none; outline: 0; background: transparent; color: #f6f1e8; font: 20px/1.56 "Space Grotesk", monospace; }
+    .validator-result { display: flex; flex-direction: column; justify-content: space-between; padding: 36px; border: 2px solid var(--outline); border-radius: 32px; background: #fff; box-shadow: 8px 8px 0 var(--shadow); }
+    .validator-status { display: flex; align-items: center; gap: 24px; }
+    .status-orb { display: grid; width: 108px; height: 108px; place-items: center; border: 2px solid var(--outline); border-radius: 50%; background: var(--lime); box-shadow: 6px 6px 0 var(--shadow); font-size: 43px; }
+    .validator-result.invalid .status-orb { background: var(--coral); transform: rotate(-8deg); }
+    .validator-result h3 { font-size: 42px; }
+    .validator-message { min-height: 165px; padding: 24px; border: 2px solid var(--outline); border-radius: 26px; background: var(--cream); font: 18px/1.55 "Space Grotesk", monospace; white-space: pre-wrap; }
+    .validator-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .json-tree { display: grid; grid-template-columns: .8fr 1.2fr; gap: 44px; height: 680px; }
+    .tree-root { display: grid; place-items: center; border: 2px solid var(--outline); border-radius: 50%; background: var(--yellow); box-shadow: 12px 12px 0 var(--shadow); text-align: center; }
+    .tree-root strong { font-family: var(--font-display); font-size: 62px; }
+    .tree-branches { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; align-content: center; }
+    .tree-node { min-height: 142px; padding: 24px 28px; border: 2px solid var(--outline); border-radius: 9999px; background: #fff; box-shadow: 6px 6px 0 var(--shadow); }
+    .tree-node strong { display: block; margin-bottom: 6px; font-size: 22px; }
+    .tree-node span { font-size: 17px; color: rgba(26,26,26,.62); }
+
+    .json-anatomy-layout { display: grid; grid-template-columns: 1.16fr .84fr; gap: 28px; height: 680px; }
+    .json-full-prompt { min-width: 0; height: 680px; padding: 24px; border: 2px solid var(--outline); border-radius: 32px; background: #17191b; box-shadow: 10px 10px 0 var(--shadow); color: #f7f2e8; }
+    .json-full-prompt .code-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: var(--yellow); font-size: 15px; font-weight: 800; letter-spacing: .1em; }
+    .json-full-prompt pre { overflow: hidden; font: 14px/1.22 var(--font-mono); font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .json-info-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-content: stretch; }
+    .json-info-group { min-height: 0; padding: 21px 22px; border: 2px solid var(--outline); border-radius: 28px; background: #fff; box-shadow: 5px 5px 0 var(--shadow); }
+    .json-info-group strong { display: block; margin-bottom: 7px; font: 18px/1.2 var(--font-mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+    .json-info-group span { font-size: 16px; line-height: 1.42; color: rgba(26,26,26,.64); }
+
+    .workflow-grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+    .workflow-card-4 { min-height: 520px; padding: 30px; }
+    .workflow-card-4 h3 { margin: 26px 0 14px; font-size: 40px; }
+    .workflow-card-4 p { font-size: 22px; color: rgba(26,26,26,.64); }
+    .mini-flow { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-top: 28px; }
+    .mini-flow span { display: grid; min-width: 68px; height: 44px; padding: 0 10px; place-items: center; border: 2px solid var(--outline); border-radius: 9999px; background: var(--cream); font-size: 14px; font-weight: 700; }
+
+    /* ===========================================
+       WORKFLOW CASES · BEFORE / AFTER LENS
+       原图与生成图共享同一视窗；滑杆控制生成图揭示比例
+       =========================================== */
+    .workflow-case-layout { display: grid; grid-template-columns: 1.34fr .66fr; gap: 30px; height: 680px; }
+    .workflow-compare-card { display: flex; flex-direction: column; min-width: 0; padding: 18px; border: 2px solid var(--outline); border-radius: 32px; background: #fff; box-shadow: 10px 10px 0 var(--shadow); }
+    .workflow-compare-viewport { --split: 56%; position: relative; flex: 1; min-height: 0; overflow: hidden; border: 2px solid var(--outline); border-radius: 24px; background: #d9d8d1; }
+    .workflow-base,
+    .workflow-after { position: absolute; inset: 0; }
+    .workflow-base img,
+    .workflow-after img { width: 100%; height: 100%; object-fit: cover; }
+    .workflow-compare-viewport[data-fit="contain"] .workflow-base img,
+    .workflow-compare-viewport[data-fit="contain"] .workflow-after img { object-fit: contain; background: #e8e7e1; }
+    .workflow-after { clip-path: inset(0 0 0 var(--split)); }
+    .workflow-divider { position: absolute; z-index: 4; top: 0; bottom: 0; left: var(--split); width: 4px; transform: translateX(-2px); background: var(--yellow); box-shadow: 0 0 0 2px rgba(26,26,26,.78); pointer-events: none; }
+    .workflow-divider::after { content: "↔"; position: absolute; top: 50%; left: 50%; display: flex; width: 64px; height: 64px; align-items: center; justify-content: center; padding-bottom: 3px; transform: translate(-50%,-50%); border: 2px solid var(--outline); border-radius: 50%; background: var(--yellow); box-shadow: 5px 5px 0 var(--shadow); font-family: "Space Grotesk", sans-serif; font-size: 36px; line-height: 1; font-weight: 800; text-align: center; }
+    .workflow-image-label { position: absolute; z-index: 5; top: 18px; padding: 10px 16px; border: 2px solid var(--outline); border-radius: 9999px; background: rgba(245,245,240,.92); box-shadow: 4px 4px 0 var(--shadow); font-size: 16px; font-weight: 800; letter-spacing: .08em; }
+    .workflow-image-label.source { left: 18px; }
+    .workflow-image-label.output { right: 18px; background: var(--lime); }
+    .workflow-range-row { display: flex; align-items: center; gap: 18px; min-height: 62px; padding: 12px 8px 0; }
+    .workflow-range-row span { font-size: 16px; font-weight: 800; white-space: nowrap; }
+    .workflow-range { flex: 1; accent-color: var(--coral); cursor: ew-resize; }
+
+    .workflow-prompt-panel { display: flex; flex-direction: column; gap: 18px; min-width: 0; height: 680px; padding: 28px; border: 2px solid var(--outline); border-radius: 32px; background: var(--yellow); box-shadow: 8px 8px 0 var(--shadow); }
+    .workflow-prompt-panel h3 { font-size: 35px; }
+    .workflow-prompt-text { flex: 1; padding: 24px; overflow: hidden; border: 2px solid var(--outline); border-radius: 24px; background: #17191b; color: #f6f1e8; font: 21px/1.55 "Space Grotesk", "Yozai", monospace; }
+    .workflow-model-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .workflow-model-row > span:first-child { font-size: 16px; font-weight: 800; letter-spacing: .1em; }
+    .workflow-model-badge { padding: 10px 16px; border: 2px solid var(--outline); border-radius: 9999px; background: var(--cream); box-shadow: 4px 4px 0 var(--shadow); font-size: 16px; font-weight: 800; }
+    .workflow-rule-list { display: grid; gap: 9px; }
+    .workflow-rule { display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 1.35; }
+    .workflow-rule::before { content: "✓"; display: grid; flex: 0 0 27px; height: 27px; place-items: center; border: 1.5px solid var(--outline); border-radius: 50%; background: var(--lime); font-size: 14px; font-weight: 900; }
+
+    .resume-reference { display: grid; grid-template-columns: 118px 1fr; gap: 15px; align-items: center; padding: 14px; border: 2px solid var(--outline); border-radius: 22px; background: var(--cream); }
+    .resume-reference img { width: 118px; height: 108px; object-fit: cover; object-position: 50% 24%; border: 2px solid var(--outline); border-radius: 17px; }
+    .resume-reference strong { display: block; margin-bottom: 5px; font-size: 20px; }
+    .resume-reference span { font-size: 15px; line-height: 1.35; color: rgba(26,26,26,.64); }
+
+    .render-prompt-grid { display: grid; grid-template-columns: repeat(6,1fr); grid-template-rows: repeat(2,1fr); gap: 20px; height: 680px; }
+    .render-prompt-card { position: relative; grid-column: span 2; padding: 30px 28px 24px; overflow: hidden; border: 2px solid var(--outline); border-radius: 30px; background: #fff; box-shadow: 7px 7px 0 var(--shadow); }
+    .render-prompt-card.wide { grid-column: span 3; }
+    .render-prompt-card .prompt-no { display: grid; width: 46px; height: 46px; margin-bottom: 16px; place-items: center; border: 2px solid var(--outline); border-radius: 50%; background: var(--card-color,var(--yellow)); font-family: var(--font-display); font-size: 20px; font-weight: 900; }
+    .render-prompt-card h3 { margin-bottom: 10px; font-size: 27px; }
+    .render-prompt-card p { font-size: 20px; line-height: 1.52; color: rgba(26,26,26,.75); }
+
+    .button-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 10px 22px;
+      border: 2px solid var(--outline);
+      border-radius: 9999px;
+      background: var(--yellow);
+      box-shadow: 5px 5px 0 var(--shadow);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ===========================================
+       FOCUS & ACCESSIBILITY
+       =========================================== */
+    button:focus-visible,
+    [contenteditable="true"]:focus-visible {
+      outline: 4px solid var(--sky);
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- === FIXED VIEWPORT & STAGE === -->
+  <div class="deck-viewport" aria-label="GBC-Lab 生图网站使用教程演示文稿">
+    <main class="deck-stage" id="deckStage">
+
+      <!-- =========================================
+           SLIDE 01 — COVER / KINETIC TITLE
+           ========================================= -->
+      <section class="slide cover-slide active" aria-label="封面" data-title="封面" data-edit-revision="2">
+        <div class="confetti-pill float-slow" style="left:108px;top:122px;background:var(--coral);--rot:-12deg">创作</div>
+        <div class="confetti-pill circle float-slow" style="right:178px;top:112px;background:var(--lime);--rot:9deg">AI</div>
+        <div class="confetti-pill float-slow" style="right:85px;top:340px;background:var(--sky);--rot:14deg">画布</div>
+        <div class="confetti-pill float-slow" style="left:126px;top:426px;background:var(--lavender);--rot:8deg">JSON</div>
+        <div class="confetti-pill float-slow" style="right:132px;bottom:170px;background:var(--yellow);--rot:-10deg">提示词</div>
+        <div class="confetti-pill circle float-slow" style="left:340px;bottom:118px;background:var(--peach);--rot:14deg">∞</div>
+        <div class="confetti-pill float-slow" style="right:520px;bottom:82px;background:var(--mint);--rot:6deg">工作流</div>
+        <div class="cover-core">
+          <div class="cover-title-pill reveal" style="--delay:.05s" data-editable="true">GBC-LAB · PRACTICAL GUIDE</div>
+          <h1 class="reveal" style="--delay:.16s" data-editable="true">GBC-Lab 生图网站<br>使用技巧</h1>
+          <p class="subtitle reveal" style="--delay:.29s" data-editable="true">从注册登录到结构化提示词，建立一条可复用的 AI 图像创作路径</p>
+          <div class="accent-line reveal" style="--delay:.38s;margin-left:auto;margin-right:auto"></div>
+        </div>
+        <div class="cover-orbit reveal" style="--delay:.42s" aria-label="课程共二十三页">23<br>页</div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 02 — COURSE MAP
+           ========================================= -->
+      <section class="slide" aria-label="课程地图" data-title="课程地图" data-edit-revision="2">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">00 · 课程地图</span><h2 class="reveal" style="--delay:.08s">从账号到工作流，一条完整创作链</h2></div><p class="slide-kicker reveal" style="--delay:.16s">教学型阅读稿 · 23 页 · 5 个互动组件</p></header>
+        <div class="course-map">
+          <article class="pill-card course-card reveal" style="--delay:.10s;--route:38%;--route-color:var(--coral)"><div class="map-no">01</div><h3>注册与登录</h3><p>邮箱注册、确认邮件、登录进入创作环境。</p><div class="course-route"></div></article>
+          <article class="pill-card course-card reveal" style="--delay:.17s;--route:61%;--route-color:var(--sky)"><div class="map-no">02</div><h3>三个主要页面</h3><p>首页承接灵感，项目页管理资产，画布页完成创作。</p><div class="course-route"></div></article>
+          <article class="pill-card course-card reveal" style="--delay:.24s;--route:82%;--route-color:var(--lime)"><div class="map-no">03</div><h3>提示词反应堆</h3><p>用参考图反推结构化提示词，并理解 JSON。</p><div class="course-route"></div></article>
+          <article class="pill-card course-card reveal" style="--delay:.31s;--route:100%;--route-color:var(--violet)"><div class="map-no">04</div><h3>AI 生图工作流</h3><p>Mapping、模型图、渲染图与简历换人像。</p><div class="course-route"></div></article>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 03 — LOGIN & REGISTER
+           ========================================= -->
+      <section class="slide section-lead" aria-label="登录与注册" data-title="登录与注册" data-part="01">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">01 · 注册与登录</span><h2 class="reveal" style="--delay:.08s">邮箱是进入 GBC-Lab 的第一把钥匙</h2></div><p class="slide-kicker reveal" style="--delay:.16s">邮箱中不能带空格；首次注册需确认邮件</p></header>
+        <div class="auth-grid">
+          <article class="pill-card auth-card reveal" style="--delay:.13s"><figure class="visual-frame contain"><img src="GBC-Lab生图网站使用技巧-assets/login.png" alt="GBC-Lab 登录页面"></figure><footer><strong>已有账号</strong><span class="mini-pill" style="background:var(--sky)">邮箱 + 密码 → 登录</span></footer></article>
+          <article class="pill-card auth-card reveal" style="--delay:.21s"><figure class="visual-frame contain"><img src="GBC-Lab生图网站使用技巧-assets/register.png" alt="GBC-Lab 注册页面"></figure><footer><strong>首次使用</strong><span class="mini-pill" style="background:var(--lime)">邮箱 → 密码 → 确认密码</span></footer></article>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 04 — REGISTRATION WALKTHROUGH
+           ========================================= -->
+      <section class="slide" aria-label="注册流程动画" data-title="注册流程动画">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">注册登录动效 · WALKTHROUGH</span><h2 class="reveal" style="--delay:.08s">四步完成账号激活</h2></div><button class="button-pill reveal" style="--delay:.16s" id="replayRegistration" type="button">↻ 重播流程</button></header>
+        <div class="walkthrough-layout reveal" style="--delay:.14s" id="registrationDemo">
+          <div class="walkthrough-player" aria-label="注册登录过程动画">
+            <div class="walkthrough-topbar"><span class="mini-pill">www.gbclab-ai.com</span><span class="mini-pill" id="walkthroughCaption" style="background:var(--yellow)">打开网站</span></div>
+            <div class="walkthrough-scene active"><img src="GBC-Lab生图网站使用技巧-assets/landing.png" alt="GBC-Lab 开始体验页面"></div>
+            <div class="walkthrough-scene mock-auth-scene"><div class="mock-form"><h3>注册</h3><p>创建一个新的账号</p><div class="mock-field">name@example.com</div><div class="mock-field">••••••••••</div><div class="mock-field">••••••••••</div><div class="mock-submit">注册</div></div></div>
+            <div class="walkthrough-scene email"><img src="GBC-Lab生图网站使用技巧-assets/email-confirm.png" alt="GBC-Lab 注册确认邮件"></div>
+            <div class="walkthrough-scene mock-success-scene"><div class="mock-success">开始创作</div></div>
+          </div>
+          <div class="walkthrough-side">
+            <div class="walkthrough-step active"><span class="step-node">1</span><div><strong>开始体验</strong><span>浏览器打开网站，点击「开始体验」</span></div></div>
+            <div class="walkthrough-step"><span class="step-node">2</span><div><strong>邮箱注册</strong><span>输入邮箱、密码与确认密码</span></div></div>
+            <div class="walkthrough-step"><span class="step-node">3</span><div><strong>确认邮件</strong><span>打开邮件，点击注册确认链接</span></div></div>
+            <div class="walkthrough-step"><span class="step-node">4</span><div><strong>登录使用</strong><span>回到登录页，进入 GBC-Lab</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 05 — THREE MAIN PAGES
+           ========================================= -->
+      <section class="slide section-lead" aria-label="三个主要页面" data-title="三个主要页面" data-part="02">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">02 · 三个主要页面</span><h2 class="reveal" style="--delay:.08s">三个页面，组成完整创作闭环</h2></div><p class="slide-kicker reveal" style="--delay:.16s">开始 → 管理 → 创作</p></header>
+        <div class="page-overview">
+          <article class="pill-card reveal" style="--delay:.12s;background:color-mix(in srgb,var(--coral) 28%,white)"><div class="icon-disc">01</div><h3>首页</h3><p>输入文字与图片即可生图；自动创建画布，并继续最近项目。</p></article>
+          <article class="pill-card reveal" style="--delay:.20s;background:color-mix(in srgb,var(--sky) 30%,white)"><div class="icon-disc sky">02</div><h3>项目页</h3><p>列表展示全部项目；新建、打开并管理长期创作资产。</p></article>
+          <article class="pill-card reveal" style="--delay:.28s;background:color-mix(in srgb,var(--lime) 30%,white)"><div class="icon-disc lime">03</div><h3>画布页</h3><p>左侧无限画布 + 右侧对话栏，创作、编辑与生图都在这里发生。</p></article>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 06 — HOME / SEMANTIC CAMERA
+           ========================================= -->
+      <section class="slide" aria-label="首页" data-title="首页">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 01 · 首页</span><h2 class="reveal" style="--delay:.08s">一句描述，直接开始一个新画布</h2></div><p class="slide-kicker reveal" style="--delay:.16s">点击 A / B / C 观察语义镜头</p></header>
+        <div class="feature-layout">
+          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen data-semantic-page="home" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/home.png" alt="GBC-Lab 首页界面"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
+          <div class="feature-notes">
+            <article class="pill-card feature-note active reveal" style="--delay:.16s" data-focus="1"><span class="label">A · 起点</span><h3>首页即入口</h3><p>对话框可同时接收文字和图片，不必先进入项目页。</p></article>
+            <article class="pill-card feature-note reveal" style="--delay:.22s" data-focus="2"><span class="label">B · 生图</span><h3>输入即创建</h3><p>提交后自动创建画布，并跳转到画布页继续编辑。</p></article>
+            <article class="pill-card feature-note reveal" style="--delay:.28s" data-focus="3"><span class="label">C · 续作</span><h3>最近项目</h3><p>新建项目，或打开已有项目继续编辑。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 07 — PROJECTS / SEMANTIC CAMERA
+           ========================================= -->
+      <section class="slide" aria-label="项目页" data-title="项目页">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 02 · 项目页</span><h2 class="reveal" style="--delay:.08s">所有创作，以项目卡片重新被找到</h2></div><p class="slide-kicker reveal" style="--delay:.16s">缩略图是线索，项目是长期容器</p></header>
+        <div class="feature-layout">
+          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen data-semantic-page="projects" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/projects.png" alt="GBC-Lab 项目页界面"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
+          <div class="feature-notes">
+            <article class="pill-card feature-note active reveal" style="--delay:.16s" data-focus="1"><span class="label">A · 总览</span><h3>网格化项目库</h3><p>以卡片浏览全部项目，缩略图提供快速视觉线索。</p></article>
+            <article class="pill-card feature-note reveal" style="--delay:.22s" data-focus="2"><span class="label">B · 新建</span><h3>一键创建项目</h3><p>空白卡片承担新建入口，新任务不需要复杂配置。</p></article>
+            <article class="pill-card feature-note reveal" style="--delay:.28s" data-focus="3"><span class="label">C · 继续</span><h3>打开已有项目</h3><p>点击卡片进入对应画布，延续上一轮对话与编辑。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 08 — CANVAS / SEMANTIC CAMERA
+           ========================================= -->
+      <section class="slide" aria-label="画布页" data-title="画布页">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 03 · 画布页</span><h2 class="reveal" style="--delay:.08s">左边无限画布，右边生成对话</h2></div><p class="slide-kicker reveal" style="--delay:.16s">画布与对话栏均可被折叠或扩展</p></header>
+        <div class="feature-layout">
+          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen data-semantic-page="canvas" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/canvas-panel.png" alt="GBC-Lab 画布页与右侧对话栏"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
+          <div class="feature-notes">
+            <article class="pill-card feature-note active reveal" style="--delay:.16s" data-focus="1"><span class="label">A · 画布</span><h3>自由放置与锁定</h3><p>粘贴上传图片；生成图自动进入画布，可拖动、摆放与锁定。</p></article>
+            <article class="pill-card feature-note reveal" style="--delay:.22s" data-focus="2"><span class="label">B · 工具栏</span><h3>基础标注能力</h3><p>文字、画线、橡皮擦、颜色与线宽集中在画布下方。</p></article>
+            <article class="pill-card feature-note reveal" style="--delay:.28s" data-focus="3"><span class="label">C · 对话栏</span><h3>输入与模型配置</h3><p>输入文字、上传图片、选择模型并配置参数。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 09 — INFINITE CANVAS COMPARISON
+           ========================================= -->
+      <section class="slide" aria-label="无限画布对比" data-title="无限画布">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">无限画布 · COMPARISON LENS</span><h2 class="reveal" style="--delay:.08s">对话栏可收起，让画布重新占满整页</h2></div><p class="slide-kicker reveal" style="--delay:.16s">拖动下方滑杆比较两种状态</p></header>
+        <div class="canvas-demo reveal" style="--delay:.13s" id="canvasCompare"><img src="GBC-Lab生图网站使用技巧-assets/canvas-full.png" alt="GBC-Lab 全屏画布模式"><span class="compare-label left">整页画布</span><span class="compare-label right">展开对话栏</span><aside class="simulated-panel"><h3>开始创作</h3><p class="muted small">输入文字、上传图片并选择模型。</p><div class="simulated-input"><p>今天我们要创作什么</p><div class="input-toolbar"><span class="mini-pill">Nano Pro</span><span class="mini-pill">1K · 1:1</span><span class="mini-pill" style="background:var(--yellow)">20 粒子</span></div></div></aside><input class="canvas-slider" id="canvasSlider" type="range" min="0" max="100" value="68" aria-label="比较整页画布与展开对话栏"></div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 10 — INPUT ANATOMY
+           ========================================= -->
+      <section class="slide" aria-label="画布输入框拆解" data-title="输入框拆解">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">画布输入框 · INPUT ANATOMY</span><h2 class="reveal" style="--delay:.08s">输入框不是一格文字，而是一套生成控制台</h2></div><p class="slide-kicker reveal" style="--delay:.16s">长提示词时可以展开输入框</p></header>
+        <div class="input-stage reveal" style="--delay:.14s"><article class="anatomy-callout c1"><strong>输入 / 展开</strong><span>长提示词时展开，保持编辑节奏。</span></article><article class="anatomy-callout c2"><strong>上传参考图</strong><span>粘贴或点击上传视觉依据。</span></article><article class="anatomy-callout c3"><strong>模型 / 配置</strong><span>选择模型、分辨率与比例。</span></article><article class="anatomy-callout c4"><strong>反应堆入口</strong><span>把参考图反推为结构化提示词。</span></article><textarea aria-label="示例提示词">一幅宁静的建筑景观插画，柔和环境光，米白与秋叶橙配色，曲线步道连接多层退台建筑。</textarea><footer><div><span class="mini-pill">＋ 图片</span><span class="mini-pill" style="background:var(--lavender)">⚛ 反应堆</span></div><div><span class="mini-pill">Nano Pro</span><span class="mini-pill">1K · 3:4</span><button class="button-pill" type="button">↑ 生成</button></div></footer></div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 11 — PROMPT REACTOR ENTRY MAP
+           ========================================= -->
+      <section class="slide section-lead" aria-label="提示词反应堆四个入口" data-title="反应堆入口" data-part="03">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">03 · 提示词反应堆</span><h2 class="reveal" style="--delay:.08s">四个入口，同一套提示词能力</h2></div><p class="slide-kicker reveal" style="--delay:.16s">从任何创作节点进入，都能回到画布</p></header>
+        <div class="entry-map reveal" style="--delay:.14s"><div class="entry-core"><div><strong>反应堆</strong><p class="tiny">IMAGE → PROMPT</p></div></div><article class="entry-node e1"><span class="node-no">1</span><div><strong>首页输入框</strong><span>从灵感起点直接进入</span></div></article><article class="entry-node e2"><span class="node-no">2</span><div><strong>首页侧边栏</strong><span>独立打开反应堆工具</span></div></article><article class="entry-node e3"><span class="node-no">3</span><div><strong>项目页侧边栏</strong><span>管理项目时随时调用</span></div></article><article class="entry-node e4"><span class="node-no">4</span><div><strong>画布页输入框</strong><span>生成后直接追加或填入</span></div></article></div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 12 — PROMPT REACTOR FLOW
+           ========================================= -->
+      <section class="slide" aria-label="提示词反应堆使用流程" data-title="反应堆使用流程" data-edit-revision="3">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">反应堆 · JSON PROMPT</span><h2 class="reveal" style="--delay:.08s">从参考图到完整 JSON 结构提示词</h2></div><p class="slide-kicker reveal" style="--delay:.16s">右侧为大纲完整示例，可滚动查看全部字段</p></header>
+        <div class="reactor-json-demo reveal" style="--delay:.14s">
+          <aside class="reactor-json-source">
+            <figure><img src="GBC-Lab生图网站使用技巧-assets/44faaa115b7e5cadf07c66e69ab3c80f.jpg" alt="现代白色退台建筑与秋季景观插画参考图"></figure>
+            <h3>图片 → 结构化提示词</h3>
+            <div class="reactor-json-steps" aria-label="提示词反推五步流程">
+              <div class="reactor-json-step"><b style="--step-color:var(--coral)">1</b><span>上传</span></div>
+              <div class="reactor-json-step"><b style="--step-color:var(--sky)">2</b><span>选模型</span></div>
+              <div class="reactor-json-step"><b style="--step-color:var(--lime)">3</b><span>选 JSON</span></div>
+              <div class="reactor-json-step"><b style="--step-color:var(--lavender)">4</b><span>生成</span></div>
+              <div class="reactor-json-step"><b style="--step-color:var(--yellow)">5</b><span>填入</span></div>
+            </div>
+          </aside>
+          <article class="reactor-json-code">
+            <header><strong>OUTLINE · COMPLETE PROMPT.JSON</strong><span>完整结构 · 滚动查看 ↓</span></header>
+            <pre data-scroll-panel tabindex="0" aria-label="大纲中的完整 JSON 结构提示词示例">{
+  "generation_prompt": {
+    "full_prompt": "一幅极简主义建筑与景观设计插画，扁平插画风格，带有些许纸张颗粒质感。画面右侧是一栋现代多层圆形白色退台建筑，层层平台上种满绿色植物与树木。左侧是由曲线型步道、台阶和弧形花坛组成的公共广场。广场上散落着不同颜色的秋季树木，包括橙色、粉色、嫩绿色和深绿色。许多微型人物在广场和建筑阳台上散步、休憩、交谈。整体色彩温暖柔和，以米白色为基调，搭配温和的秋季色彩。光线柔和均匀，没有强烈的阴影，呈现出宁静温馨的城市公共空间氛围。",
+    "short_prompt": "极简主义建筑景观插画，扁平化纸质纹理，现代退台圆形建筑，秋季彩色树木与散落的微型人物，柔和温暖色调"
+  },
+  "core_elements": {
+    "image_category": "建筑与景观插画",
+    "main_subject": "现代多层圆形退台建筑与公共景观广场",
+    "secondary_subjects": [
+      "微型活动人物",
+      "多彩的秋季树木",
+      "曲线形花坛与台阶"
+    ],
+    "subject_details": "白色建筑的外立面带有竖向线条肌理，每层弧形露台均种植绿植；广场上的树木呈橙色、粉色、绿黄等多种秋季色彩；散落其中的人物比例极小，身穿彩色衣服增加生机。",
+    "action_or_pose": "人物在广场漫步、在台阶上小憩、在露台上交谈"
+  },
+  "visual_style": {
+    "style_category": "扁平矢量插画 / 建筑拼贴风 (Architectural Collage)",
+    "artistic_or_photographic_style": "现代极简主义，北欧清新风",
+    "medium_or_rendering": "数码插画，带有微弱的颗粒质感叠加",
+    "mood_atmosphere": "宁静、温馨、和谐、悠闲"
+  },
+  "composition": {
+    "framing": "中远景",
+    "camera_angle": "高机位俯视 / 鸟瞰",
+    "shot_type": "全景",
+    "spatial_layers": "前景为散落的树木与台阶，中景为广场上的活动人群，后景为多层圆形退台建筑",
+    "composition_rules": [
+      "曲线引导线",
+      "非对称平衡"
+    ]
+  },
+  "lighting": {
+    "light_type": "柔和环境光 / 无方向性漫反射",
+    "light_direction": "无明显光源方向",
+    "shadow_characteristics": "极轻微的柔和投影，几乎无阴影",
+    "special_light_effects": []
+  },
+  "color": {
+    "main_palette": [
+      "米白色",
+      "秋叶橙",
+      "嫩粉色",
+      "黄绿色",
+      "深绿色"
+    ],
+    "accent_colors": [
+      "橙色",
+      "粉色"
+    ],
+    "saturation": "中低饱和度",
+    "color_temperature": "暖色调",
+    "contrast": "中低对比度"
+  },
+  "material_texture": {
+    "main_materials": [
+      "纸张",
+      "混凝土",
+      "植物植被"
+    ],
+    "texture_details": "整体画面呈现哑光质感，带有微小的噪点和纸质纹理颗粒",
+    "surface_quality": "无光泽，平滑磨砂"
+  },
+  "environment": {
+    "setting": "城市公共广场 / 公园绿地",
+    "time": "白天",
+    "weather_or_atmosphere": "晴朗温暖的秋日",
+    "background_details": "淡米色的干净天空背景，边缘点缀有树梢叶片"
+  },
+  "domain_specific": {
+    "artwork": {
+      "art_movement": "现代主义景观插画",
+      "technique": "扁平涂抹，纹理图层叠加，向量拼贴"
+    }
+  },
+  "text_data": {
+    "visible_text": []
+  },
+  "quality_modifiers": {
+    "detail_level": "精致的极简线条",
+    "render_quality": "高分辨率，清晰的纹理细节",
+    "recommended_aspect_ratio": "3:4",
+    "negative_prompt_suggestions": [
+      "3d render",
+      "photorealistic",
+      "heavy shadows",
+      "gradient background",
+      "dark colors",
+      "messy details",
+      "neon lighting"
+    ]
+  }
+}</pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 14 — JSON CORE STRUCTURES
+           ========================================= -->
+      <section class="slide" aria-label="JSON 核心结构" data-title="JSON 核心结构" data-edit-revision="2">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON · 轻量级数据交换格式</span><h2 class="reveal" style="--delay:.08s">人能读，机器也能解析</h2></div><p class="slide-kicker reveal" style="--delay:.16s">先认识两种核心容器：对象与数组</p></header>
+        <div class="json-structures array-demo">
+          <article class="pill-card json-structure reveal" style="--delay:.13s"><div class="json-symbol">{ }</div><h3>对象 Object</h3><p class="small muted">一组无序的键值对。键必须是直引号字符串，键和值使用冒号分隔。</p><pre>{
+  "style": "极简主义",
+  "ratio": "3:4"
+}</pre></article>
+          <article class="pill-card json-structure reveal" style="--delay:.21s"><div class="json-symbol" style="background:var(--sky)">[ ]</div><h3>数组 Array</h3><p class="small muted">同一字段既可写成字符串数组，也可用对象数组为每个元素补充属性。</p><div class="json-array-variants"><div class="json-variant"><strong>写法 1 · 字符串数组</strong><pre>"secondary_subjects": [
+  "微型活动人物",
+  "多彩的秋季树木",
+  "曲线形花坛与台阶"
+]</pre></div><div class="json-variant"><strong>写法 2 · 对象数组</strong><pre>"secondary_subjects": [
+  {
+    "name": "微型活动人物",
+    "color": "彩色",
+    "scale": "极小比例"
+  },
+  {
+    "name": "多彩的秋季树木",
+    "colors": ["橙色", "粉色", "黄绿色"],
+    "distribution": "散落广场各处"
+  },
+  {
+    "name": "曲线形花坛与台阶",
+    "material": "混凝土",
+    "shape": "弧形"
+  }
+]</pre></div></div></article>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 15 — JSON VALUE TYPES
+           ========================================= -->
+      <section class="slide" aria-label="JSON 六种值类型" data-title="JSON 值类型">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON · VALUE TYPES</span><h2 class="reveal" style="--delay:.08s">JSON 的值只有六种合法类型</h2></div><p class="slide-kicker reveal" style="--delay:.16s">类型越明确，提示词越容易被稳定编辑</p></header>
+        <div class="json-table-wrap reveal" style="--delay:.14s">
+          <table class="json-table" aria-label="JSON 六种值类型"><thead><tr><th style="width:18%">类型</th><th style="width:52%">说明</th><th>示例</th></tr></thead><tbody>
+            <tr><td>字符串</td><td>必须用双引号包裹，支持 Unicode。</td><td><code>"你好"</code> <code>"name"</code></td></tr>
+            <tr><td>数字</td><td>整数或浮点数；不允许 NaN、Infinity。</td><td><code>123</code> <code>-45.6</code></td></tr>
+            <tr><td>布尔值</td><td>只有两个值，用于开关与判断。</td><td><code>true</code> <code>false</code></td></tr>
+            <tr><td>空值</td><td>表示“无”或“空”。</td><td><code>null</code></td></tr>
+            <tr><td>对象</td><td>无序的键值对集合。</td><td><code>{"age": 30}</code></td></tr>
+            <tr><td>数组</td><td>有序的值列表。</td><td><code>[1, 2, 3]</code></td></tr>
+          </tbody></table>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 16 — JSON HARD RULES
+           ========================================= -->
+      <section class="slide" aria-label="JSON 硬性规则" data-title="JSON 硬性规则">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON · HARD RULES</span><h2 class="reveal" style="--delay:.08s">六条硬规则，避免格式报错</h2></div><p class="slide-kicker reveal" style="--delay:.16s">空格、换行与缩进只影响可读性</p></header>
+        <div class="json-rule-grid">
+          <article class="pill-card json-rule reveal" style="--delay:.10s;background:color-mix(in srgb,var(--coral) 30%,white)"><h3>键用双引号</h3><p>不能写成裸键或单引号。</p><code>"key": "value"</code></article>
+          <article class="pill-card json-rule reveal" style="--delay:.16s;background:color-mix(in srgb,var(--sky) 32%,white)"><h3>字符串用双引号</h3><p>单引号不是标准 JSON。</p><code>"value" ✓　'value' ×</code></article>
+          <article class="pill-card json-rule reveal" style="--delay:.22s;background:color-mix(in srgb,var(--lime) 32%,white)"><h3>末尾没有逗号</h3><p>最后一个元素后不能多写逗号。</p><code>{"a": 1}</code></article>
+          <article class="pill-card json-rule reveal" style="--delay:.16s;background:color-mix(in srgb,var(--lavender) 34%,white)"><h3>数字无前导 0</h3><p>0123 不合法，应写为 123。</p><code>123 ✓　0123 ×</code></article>
+          <article class="pill-card json-rule reveal" style="--delay:.22s;background:color-mix(in srgb,var(--yellow) 34%,white)"><h3>没有注释</h3><p>标准格式不支持 // 或 /* */。</p><code>"_comment": "说明"</code></article>
+          <article class="pill-card json-rule reveal" style="--delay:.28s;background:color-mix(in srgb,var(--mint) 34%,white)"><h3>单一根元素</h3><p>整个数据只能是一个对象或数组。</p><code>{ ... }　或　[ ... ]</code></article>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 18 — JSON PROMPT ANATOMY
+           ========================================= -->
+      <section class="slide" aria-label="结构化提示词解剖" data-title="结构化提示词解剖" data-edit-revision="2">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON PROMPT · ANATOMY</span><h2 class="reveal" style="--delay:.08s">左边是完整提示词，右边是对应信息结构</h2></div><p class="slide-kicker reveal" style="--delay:.16s">每一组字段都可以单独修改、替换与复用</p></header>
+        <div class="json-anatomy-layout reveal" style="--delay:.14s">
+          <article class="json-full-prompt"><div class="code-label"><span>COMPLETE PROMPT.JSON</span><span>VALID JSON</span></div><pre>{
+  "generation_prompt": {
+    "full_prompt": "极简主义建筑景观插画，现代白色退台建筑与公共广场，秋季树木和微型人物，高机位鸟瞰，柔和环境光",
+    "short_prompt": "退台建筑、秋季树木、微型人物"
+  },
+  "core_elements": {
+    "main_subject": "现代圆形退台建筑与公共广场",
+    "secondary_subjects": [
+      "微型活动人物",
+      "多彩的秋季树木",
+      "曲线形花坛与台阶"
+    ]
+  },
+  "visual_style": {
+    "style_category": "建筑拼贴",
+    "mood": "宁静、温馨"
+  },
+  "composition": {
+    "framing": "中远景",
+    "camera_angle": "高机位鸟瞰"
+  },
+  "lighting": {
+    "light_type": "柔和环境光"
+  },
+  "color": {
+    "main_palette": ["米白", "秋叶橙", "深绿"]
+  },
+  "quality_modifiers": {
+    "aspect_ratio": "3:4",
+    "negative_prompt": ["强阴影", "霓虹色"]
+  }
+}</pre></article>
+          <div class="json-info-groups">
+            <article class="json-info-group" style="background:color-mix(in srgb,var(--coral) 30%,white)"><strong>generation_prompt</strong><span>完整描述 + 快速检索用短提示词</span></article>
+            <article class="json-info-group" style="background:color-mix(in srgb,var(--sky) 30%,white)"><strong>core_elements</strong><span>主角、配角、动作与必须出现的细节</span></article>
+            <article class="json-info-group" style="background:color-mix(in srgb,var(--lime) 30%,white)"><strong>visual_style</strong><span>风格类别、媒介语言与整体氛围</span></article>
+            <article class="json-info-group" style="background:color-mix(in srgb,var(--lavender) 34%,white)"><strong>composition</strong><span>景别、机位、空间层次和视觉引导</span></article>
+            <article class="json-info-group" style="background:color-mix(in srgb,var(--yellow) 34%,white)"><strong>lighting + color</strong><span>光线类型、阴影关系、色板与对比度</span></article>
+            <article class="json-info-group" style="background:color-mix(in srgb,var(--mint) 34%,white)"><strong>quality_modifiers</strong><span>画幅比例、质量词与负面提示词</span></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 19 — WORKFLOW MAP
+           ========================================= -->
+      <section class="slide section-lead" aria-label="常用 AI 生图工作流" data-title="常用 AI 生图工作流" data-part="04">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">04 · 常用 AI 生图工作流</span><h2 class="reveal" style="--delay:.08s">四条工作流，把方法变成可复用案例</h2></div><p class="slide-kicker reveal" style="--delay:.16s">每条都保留：原图 → 提示词 → 模型 → 生成图</p></header>
+        <div class="workflow-grid-4">
+          <article class="pill-card workflow-card-4 reveal" style="--delay:.10s"><div class="icon-disc">01</div><h3>Mapping</h3><p>卫星图 → 竞赛风格分析图底图</p><div class="mini-flow"><span>卫星图</span><b>→</b><span>配色规则</span><b>→</b><span>分析图</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">GPT Image 2</span></article>
+          <article class="pill-card workflow-card-4 reveal" style="--delay:.17s"><div class="icon-disc sky">02</div><h3>模型图</h3><p>景观平面图 → 手工地形白模</p><div class="mini-flow"><span>平面图</span><b>→</b><span>材质规则</span><b>→</b><span>白模</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">Nano Banana 2</span></article>
+          <article class="pill-card workflow-card-4 reveal" style="--delay:.24s"><div class="icon-disc lime">03</div><h3>渲染图</h3><p>简单模型 → 城市湿地渲染图</p><div class="mini-flow"><span>模型</span><b>→</b><span>场景描述</span><b>→</b><span>渲染图</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">GPT Image 2 · 2 页</span></article>
+          <article class="pill-card workflow-card-4 reveal" style="--delay:.31s"><div class="icon-disc violet">04</div><h3>简历</h3><p>简历模板 + 人像参考 → 换人像结果</p><div class="mini-flow"><span>模板</span><b>＋</b><span>人像</span><b>→</b><span>结果</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">GPT Image 2</span></article>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 20 — WORKFLOW CASE: MAPPING
+           ========================================= -->
+      <section class="slide" aria-label="Mapping 工作流案例" data-title="Mapping 工作流案例">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">WORKFLOW 01 · MAPPING</span><h2 class="reveal" style="--delay:.08s">从真实卫星纹理，提炼竞赛级信息底图</h2></div><p class="slide-kicker reveal" style="--delay:.16s">拖动滑杆，观察语义分层后的图面变化</p></header>
+        <div class="workflow-case-layout reveal" style="--delay:.14s">
+          <article class="workflow-compare-card" data-workflow-compare data-default="58">
+            <div class="workflow-compare-viewport">
+              <div class="workflow-base"><img src="GBC-Lab生图网站使用技巧-assets/workflow-mapping-source.jpg" alt="Mapping 工作流原始卫星图"></div>
+              <div class="workflow-after"><img src="GBC-Lab生图网站使用技巧-assets/workflow-mapping-output.jpg" alt="Mapping 风格分析图生成结果"></div>
+              <span class="workflow-image-label source">原图 · SATELLITE</span><span class="workflow-image-label output">生成图 · MAPPING</span><span class="workflow-divider" aria-hidden="true"></span>
+            </div>
+            <div class="workflow-range-row"><span>原始影像</span><input class="workflow-range" type="range" min="5" max="95" value="58" aria-label="比较 Mapping 原图与生成图"><span>分析底图</span></div>
+          </article>
+          <aside class="workflow-prompt-panel">
+            <h3>提示词 · Prompt</h3>
+            <div class="workflow-prompt-text">将这张卫星图变成mapping风格分析图，用于ASLA国际竞赛，背景为白色，建筑用黑色色块表达，道路用灰色，植物用绿色，水域用蓝色，其余融入白色背景中。</div>
+            <div class="workflow-rule-list"><div class="workflow-rule">建筑黑色、道路灰色</div><div class="workflow-rule">植物绿色、水域蓝色</div><div class="workflow-rule">其余信息融入白色背景</div></div>
+            <div class="workflow-model-row"><span>使用模型</span><span class="workflow-model-badge">GPT Image 2</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 21 — WORKFLOW CASE: MODEL
+           ========================================= -->
+      <section class="slide" aria-label="地形白模工作流案例" data-title="地形白模工作流案例" data-edit-revision="3">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">WORKFLOW 02 · TERRAIN MODEL</span><h2 class="reveal" style="--delay:.08s">把等高线，翻译成可以看见的层叠地形</h2></div><p class="slide-kicker reveal" style="--delay:.16s">重点控制：白模质感、道路层级、水体材质与文字删除</p></header>
+        <div class="workflow-case-layout reveal" style="--delay:.14s">
+          <article class="workflow-compare-card" data-workflow-compare data-default="54">
+            <div class="workflow-compare-viewport">
+              <div class="workflow-base"><img src="GBC-Lab生图网站使用技巧-assets/workflow-model-source.jpg" alt="地形白模工作流原始平面图"></div>
+              <div class="workflow-after"><img src="GBC-Lab生图网站使用技巧-assets/workflow-model-output.jpg" alt="手工地形白模生成结果"></div>
+              <span class="workflow-image-label source">原图 · PLAN</span><span class="workflow-image-label output">生成图 · WHITE MODEL</span><span class="workflow-divider" aria-hidden="true"></span>
+            </div>
+            <div class="workflow-range-row"><span>景观平面图</span><input class="workflow-range" type="range" min="5" max="95" value="54" aria-label="比较平面图与地形白模"><span>手工白模</span></div>
+          </article>
+          <aside class="workflow-prompt-panel" style="background:var(--sky)">
+            <h3>提示词 · Prompt</h3>
+            <div class="workflow-prompt-text">将这张平面图转化为真实手工白模风格，有真实光影效果。平面图视角，等高线转化为层叠的片状梯田结构地形，道路叠在地形层上，水体为蓝色树脂材质，去掉图中树木。删除图片中的文字，水体边缘清晰。</div>
+            <div class="workflow-rule-list"><div class="workflow-rule">保持平面图视角</div><div class="workflow-rule">等高线 → 片状梯田地形</div><div class="workflow-rule">删树、删文字，水体边缘清晰</div></div>
+            <div class="workflow-model-row"><span>使用模型</span><span class="workflow-model-badge">Nano Banana 2</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 22 — WORKFLOW CASE: RENDER
+           ========================================= -->
+      <section class="slide" aria-label="渲染图工作流案例" data-title="渲染图工作流案例">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">WORKFLOW 03 · RENDER</span><h2 class="reveal" style="--delay:.08s">先锁定结构，再补上真实世界的材质与光</h2></div><p class="slide-kicker reveal" style="--delay:.16s">第一层提示词：不改视角、不改比例、明确替换对象</p></header>
+        <div class="workflow-case-layout reveal" style="--delay:.14s">
+          <article class="workflow-compare-card" data-workflow-compare data-default="52">
+            <div class="workflow-compare-viewport">
+              <div class="workflow-base"><img src="GBC-Lab生图网站使用技巧-assets/workflow-render-source.jpg" alt="渲染工作流原始模型图"></div>
+              <div class="workflow-after"><img src="GBC-Lab生图网站使用技巧-assets/workflow-render-output.jpg" alt="城市生态湿地公园渲染结果"></div>
+              <span class="workflow-image-label source">原图 · MODEL</span><span class="workflow-image-label output">生成图 · RENDER</span><span class="workflow-divider" aria-hidden="true"></span>
+            </div>
+            <div class="workflow-range-row"><span>简单模型</span><input class="workflow-range" type="range" min="5" max="95" value="52" aria-label="比较简单模型与渲染效果图"><span>真实渲染</span></div>
+          </article>
+          <aside class="workflow-prompt-panel" style="background:var(--lime)">
+            <h3>基础改图指令</h3>
+            <div class="workflow-prompt-text">将这张模型图转换为真实风格渲染图。模型树需要替换为真实风格的树，图中黑色部分均为外围城市建筑。不要改变图片视角和比例，有真实的光影效果。</div>
+            <div class="workflow-rule-list"><div class="workflow-rule">模型树替换为真实树木</div><div class="workflow-rule">黑色体块定义为城市建筑</div><div class="workflow-rule">锁定视角与画面比例</div></div>
+            <div class="workflow-model-row"><span>使用模型</span><span class="workflow-model-badge">GPT Image 2</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 23 — RENDER PROMPT BLUEPRINT
+           ========================================= -->
+      <section class="slide" aria-label="渲染提示词拆解" data-title="渲染提示词拆解">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">RENDER PROMPT · BLUEPRINT</span><h2 class="reveal" style="--delay:.08s">长提示词不要堆成一段，要拆成五个决策层</h2></div><p class="slide-kicker reveal" style="--delay:.16s">场景 → 细节 → 城市边界 → 光线 → 色彩与质量</p></header>
+        <div class="render-prompt-grid reveal" style="--delay:.14s">
+          <article class="render-prompt-card" style="--card-color:var(--coral)"><span class="prompt-no">01</span><h3>场景骨架</h3><p>整体为高空鸟瞰的现代城市生态湿地公园3D渲染图。画面中央是一个充满有机线条的生态公园，拥有蜿蜒交错的清澈湖泊、大片翠绿的弧形草坪以及茂密的森林植被。</p></article>
+          <article class="render-prompt-card" style="--card-color:var(--sky)"><span class="prompt-no">02</span><h3>细节与尺度</h3><p>湖面平静，泛着微弱的波纹，零星分布着几艘划行的小木船，数座简约的木质步行桥和蜿蜒的林荫步道将不同的绿洲连接起来，步道上有微缩的散步行人。</p></article>
+          <article class="render-prompt-card" style="--card-color:var(--lime)"><span class="prompt-no">03</span><h3>城市边界</h3><p>公园的外围环绕着极简主义风格的白色块状概念建筑物，代表着现代都市的规划结构。</p></article>
+          <article class="render-prompt-card wide" style="--card-color:var(--lavender)"><span class="prompt-no">04</span><h3>光线与氛围</h3><p>光线为清晨的柔和漫反射自然光，空气中弥漫着一层淡淡的薄雾，营造出宁静、生态、宜居的氛围。</p></article>
+          <article class="render-prompt-card wide" style="--card-color:var(--yellow)"><span class="prompt-no">05</span><h3>色彩与质量</h3><p>色彩以充满生机的树木绿色、湖泊的深青色以及建筑的纯净白色为主，色调清新、自然且低饱和度。水体具有逼真的倒影，植被质感细腻，整体画面干净整洁，是一幅高精度的景观设计与城市规划视觉效果图。</p></article>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 24 — WORKFLOW CASE: CV PORTRAIT SWAP
+           ========================================= -->
+      <section class="slide" aria-label="简历换人像工作流案例" data-title="简历换人像工作流案例">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">WORKFLOW 04 · CV PORTRAIT</span><h2 class="reveal" style="--delay:.08s">只换人像，不让模型重做整份简历</h2></div><p class="slide-kicker reveal" style="--delay:.16s">模板与结果比例一致；参考照只提供人物身份</p></header>
+        <div class="workflow-case-layout reveal" style="--delay:.14s">
+          <article class="workflow-compare-card" data-workflow-compare data-default="50">
+            <div class="workflow-compare-viewport" data-fit="contain">
+              <div class="workflow-base"><img src="GBC-Lab生图网站使用技巧-assets/workflow-resume-template.jpg" alt="原始男生头像简历模板"></div>
+              <div class="workflow-after"><img src="GBC-Lab生图网站使用技巧-assets/workflow-resume-output.jpg" alt="替换为女生头像后的简历"></div>
+              <span class="workflow-image-label source">原图 · TEMPLATE</span><span class="workflow-image-label output">生成图 · SWAPPED</span><span class="workflow-divider" aria-hidden="true"></span>
+            </div>
+            <div class="workflow-range-row"><span>原简历</span><input class="workflow-range" type="range" min="5" max="95" value="50" aria-label="比较简历原模板与换人像结果"><span>换人像结果</span></div>
+          </article>
+          <aside class="workflow-prompt-panel" style="background:var(--lavender)">
+            <h3>人物替换提示词</h3>
+            <div class="resume-reference"><img src="GBC-Lab生图网站使用技巧-assets/workflow-resume-portrait.jpg" alt="女生人物摄影参考照片"><div><strong>人物参考图</strong><span>用于提供身份、五官与发型；不复制原照片背景。</span></div></div>
+            <div class="workflow-prompt-text">请将简历中的男生人物头像替换为人物摄影照片中的女生头像，要求色调与简历色调协调，不改变简历内容和简历图片尺寸比例。</div>
+            <div class="workflow-rule-list"><div class="workflow-rule">只替换人物头像</div><div class="workflow-rule">色调与黑白简历协调</div><div class="workflow-rule">文字、版式、尺寸比例不变</div></div>
+            <div class="workflow-model-row"><span>使用模型</span><span class="workflow-model-badge">GPT Image 2</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SLIDE 26 — CLOSING
+           ========================================= -->
+      <section class="slide summary-slide" aria-label="结束页" data-title="结束页">
+        <div class="confetti-pill float-slow" style="left:92px;top:122px;background:var(--coral);--rot:-10deg">开始</div><div class="confetti-pill float-slow" style="right:110px;top:110px;background:var(--lime);--rot:12deg">画布</div><div class="confetti-pill circle float-slow" style="left:176px;bottom:120px;background:var(--sky);--rot:8deg">∞</div><div class="confetti-pill float-slow" style="right:110px;bottom:150px;background:var(--lavender);--rot:-8deg">反应堆</div><div class="confetti-pill float-slow" style="left:760px;bottom:58px;background:var(--yellow);--rot:4deg">下一步</div>
+        <div class="summary-core"><span class="section-tag reveal">READY TO CREATE</span><h2 class="summary-title reveal" style="--delay:.08s;font-size:106px" data-editable="true">让灵感进入画布<br>让流程留下方法</h2><p class="subtitle reveal" style="--delay:.18s;margin-top:28px;font-size:28px" data-editable="true">打开 GBC-Lab，选择一个真实任务，从一张参考图开始。</p><div class="summary-equation reveal" style="--delay:.26s"><span class="formula-pill">注册</span><span class="formula-plus">→</span><span class="formula-pill">画布</span><span class="formula-plus">→</span><span class="formula-pill">反应堆</span><span class="formula-plus">→</span><span class="formula-pill">工作流</span></div></div>
+      </section>
+
+      <!-- === CAPSULE NAVIGATION CHROME === -->
+      <nav class="stage-dots" id="stageDots" aria-label="幻灯片导航"></nav>
+      <div class="slide-counter" id="slideCounter" aria-live="polite">01 / 23</div>
+      <div class="key-hint">← → / Space</div>
+    </main>
+  </div>
+
+  <!-- === GLOBAL GRAIN === -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- === INLINE EDITING CONTROLS === -->
+  <div class="edit-hotzone" title="点击或按 E 进入编辑模式"></div>
+  <button class="edit-toggle" id="editToggle" type="button" title="编辑模式（E）" aria-label="切换编辑模式">✎</button>
+  <button class="save-copy" id="saveCopy" type="button" title="下载当前 HTML 副本" aria-label="下载当前 HTML 副本">↓</button>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       键盘、触控、滚轮、导航点与固定舞台缩放
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.currentSlide = 0;
+        this.stage = document.getElementById('deckStage');
+        this.counter = document.getElementById('slideCounter');
+        this.dots = document.getElementById('stageDots');
+        this.touchStartX = 0;
+        this.touchStartY = 0;
+        this.wheelLocked = false;
+        this.buildDots();
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        const initialMatch = location.hash.match(/slide-(\d+)/);
+        this.showSlide(initialMatch ? Number(initialMatch[1]) - 1 : 0);
+      }
+
+      buildDots() {
+        this.slides.forEach((slide, index) => {
+          const dot = document.createElement('button');
+          dot.className = 'stage-dot';
+          dot.type = 'button';
+          dot.setAttribute('aria-label', '前往第 ' + (index + 1) + ' 页');
+          dot.addEventListener('click', () => this.showSlide(index));
+          this.dots.appendChild(dot);
+        });
+      }
+
+      setupStageScale() {
+        const scaleStage = () => {
+          const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          const x = (window.innerWidth - 1920 * factor) / 2;
+          const y = (window.innerHeight - 1080 * factor) / 2;
+          this.stage.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + factor + ')';
+        };
+        scaleStage();
+        window.addEventListener('resize', scaleStage);
+      }
+
+      setupKeyboardNav() {
+        document.addEventListener('keydown', (event) => {
+          const editingText = event.target && event.target.matches && event.target.matches('input, textarea, [contenteditable="true"]');
+          if (editingText) return;
+          if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
+            event.preventDefault();
+            this.next();
+          } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+            event.preventDefault();
+            this.previous();
+          } else if (event.key === 'Home') {
+            event.preventDefault();
+            this.showSlide(0);
+          } else if (event.key === 'End') {
+            event.preventDefault();
+            this.showSlide(this.slides.length - 1);
+          }
+        });
+      }
+
+      setupTouchNav() {
+        document.addEventListener('touchstart', (event) => {
+          this.touchStartX = event.changedTouches[0].screenX;
+          this.touchStartY = event.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (event) => {
+          const dx = event.changedTouches[0].screenX - this.touchStartX;
+          const dy = event.changedTouches[0].screenY - this.touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+            dx < 0 ? this.next() : this.previous();
+          }
+        }, { passive: true });
+      }
+
+      setupWheelNav() {
+        document.addEventListener('wheel', (event) => {
+          if (event.target && event.target.matches && event.target.matches('input, textarea, [contenteditable="true"]')) return;
+          if (this.wheelLocked || Math.abs(event.deltaY) < 24) return;
+          this.wheelLocked = true;
+          event.deltaY > 0 ? this.next() : this.previous();
+          window.setTimeout(() => { this.wheelLocked = false; }, 650);
+        }, { passive: true });
+      }
+
+      next() {
+        this.showSlide(Math.min(this.currentSlide + 1, this.slides.length - 1));
+      }
+
+      previous() {
+        this.showSlide(Math.max(this.currentSlide - 1, 0));
+      }
+
+      showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, slideIndex) => {
+          const active = slideIndex === this.currentSlide;
+          slide.classList.toggle('active', active);
+          slide.classList.toggle('visible', active);
+          slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        Array.from(this.dots.children).forEach((dot, dotIndex) => {
+          dot.classList.toggle('active', dotIndex === this.currentSlide);
+          dot.setAttribute('aria-current', dotIndex === this.currentSlide ? 'page' : 'false');
+        });
+        this.counter.textContent = String(this.currentSlide + 1).padStart(2, '0') + ' / ' + String(this.slides.length).padStart(2, '0');
+        const activeSlide = this.slides[this.currentSlide];
+        document.title = (activeSlide.dataset.title || activeSlide.getAttribute('aria-label') || '演示') + ' · GBC-Lab 生图网站使用技巧';
+        history.replaceState(null, '', '#slide-' + (this.currentSlide + 1));
+        activeSlide.dispatchEvent(new CustomEvent('slideenter'));
+      }
+    }
+
+    /* ===========================================
+       INLINE EDITOR
+       E 键切换编辑；Ctrl/Cmd+S 保存到 localStorage；按钮下载 HTML 副本
+       =========================================== */
+    class SlideEditor {
+      constructor() {
+        this.isActive = false;
+        this.storageKey = 'gbc-lab-skills-course-edits-v3';
+        this.previousStorageKey = 'gbc-lab-skills-course-edits-v2';
+        this.legacyStorageKey = 'gbc-lab-skills-course-edits-v1';
+        this.slides = Array.from(document.querySelectorAll('#deckStage > .slide'));
+        this.legacyEditables = this.slides.flatMap((slide) => Array.from(slide.querySelectorAll('[data-editable="true"]')));
+        this.editables = this.collectStaticText();
+        this.load();
+        this.bindSaveEvents();
+      }
+
+      collectStaticText() {
+        const excludedSelector = [
+          'button',
+          'a',
+          'input',
+          'textarea',
+          'select',
+          'option',
+          'script',
+          'style',
+          'noscript',
+          'svg',
+          'canvas',
+          'video',
+          '[data-no-edit="true"]',
+          '#walkthroughCaption',
+          '.reactor-pane.output',
+          '.validator-result'
+        ].join(',');
+
+        const editables = [];
+        this.slides.forEach((slide, slideIndex) => {
+          let textIndex = 0;
+          Array.from(slide.querySelectorAll('*')).forEach((element) => {
+            if (element.closest(excludedSelector)) return;
+            const hasDirectText = Array.from(element.childNodes).some((node) => (
+              node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0
+            ));
+            if (!hasDirectText && element.dataset.editable !== 'true') return;
+
+            textIndex += 1;
+            element.dataset.editable = 'true';
+            const revision = slide.dataset.editRevision ? ':rev-' + slide.dataset.editRevision : '';
+            element.dataset.editKey = 'slide:' + encodeURIComponent(slide.dataset.title || 'page-' + (slideIndex + 1)) + revision + ':text-' + textIndex;
+            const currentPage = slideIndex + 1;
+            const previousPage = currentPage <= 18 ? currentPage : currentPage === 25 ? 24 : currentPage === 26 ? 25 : null;
+            element.dataset.previousEditKey = previousPage ? 'slide-' + previousPage + '-text-' + textIndex : '';
+            editables.push(element);
+          });
+        });
+        return editables;
+      }
+
+      toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        document.getElementById('saveCopy').classList.toggle('show', this.isActive);
+        this.editables.forEach((element) => element.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+        if (!this.isActive) this.save();
+      }
+
+      bindSaveEvents() {
+        document.addEventListener('input', (event) => {
+          if (this.isActive && event.target && event.target.matches('[data-editable="true"]')) this.save();
+        });
+        document.addEventListener('keydown', (event) => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+            event.preventDefault();
+            this.save();
+          }
+        });
+      }
+
+      save() {
+        const values = Object.fromEntries(this.editables.map((element) => [element.dataset.editKey, element.innerHTML]));
+        localStorage.setItem(this.storageKey, JSON.stringify(values));
+      }
+
+      load() {
+        try {
+          const values = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
+          if (values && typeof values === 'object' && !Array.isArray(values)) {
+            this.editables.forEach((element) => {
+              const key = element.dataset.editKey;
+              if (Object.prototype.hasOwnProperty.call(values, key)) element.innerHTML = values[key];
+            });
+            return;
+          }
+
+          const previousValues = JSON.parse(localStorage.getItem(this.previousStorageKey) || 'null');
+          if (previousValues && typeof previousValues === 'object' && !Array.isArray(previousValues)) {
+            this.editables.forEach((element) => {
+              const key = element.dataset.previousEditKey;
+              if (key && Object.prototype.hasOwnProperty.call(previousValues, key)) element.innerHTML = previousValues[key];
+            });
+            this.save();
+            return;
+          }
+
+          const legacyValues = JSON.parse(localStorage.getItem(this.legacyStorageKey) || 'null');
+          if (Array.isArray(legacyValues) && legacyValues.length === this.legacyEditables.length) {
+            this.legacyEditables.forEach((element, index) => { element.innerHTML = legacyValues[index]; });
+            this.save();
+          }
+        } catch (error) {
+          console.warn('无法恢复本地编辑内容', error);
+        }
+      }
+
+      downloadCopy() {
+        this.save();
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable="true"]').forEach((element) => element.setAttribute('contenteditable', 'false'));
+        clone.querySelector('body').classList.remove('editing');
+        const clonedDots = clone.querySelector('#stageDots');
+        if (clonedDots) clonedDots.innerHTML = '';
+        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'GBC-Lab生图网站使用技巧-已编辑.html';
+        anchor.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    /* ===========================================
+       REGISTRATION WALKTHROUGH COMPONENT
+       四场景自动播放；进入第 4 页或点击按钮时重播
+       =========================================== */
+    class RegistrationWalkthrough {
+      constructor(root) {
+        this.root = root;
+        this.scenes = Array.from(root.querySelectorAll('.walkthrough-scene'));
+        this.steps = Array.from(root.querySelectorAll('.walkthrough-step'));
+        this.caption = document.getElementById('walkthroughCaption');
+        this.labels = ['打开网站', '邮箱注册', '确认邮件', '登录使用'];
+        this.index = 0;
+        this.timer = null;
+      }
+
+      setScene(index) {
+        this.index = index;
+        this.scenes.forEach((scene, i) => scene.classList.toggle('active', i === index));
+        this.steps.forEach((step, i) => step.classList.toggle('active', i === index));
+        this.caption.textContent = this.labels[index];
+      }
+
+      play() {
+        clearInterval(this.timer);
+        this.setScene(0);
+        this.timer = window.setInterval(() => {
+          if (this.index >= this.scenes.length - 1) {
+            clearInterval(this.timer);
+            return;
+          }
+          this.setScene(this.index + 1);
+        }, 2300);
+      }
+    }
+
+    /* ===========================================
+       SEMANTIC CAMERA COMPONENT
+       点击热点或说明卡，截图围绕对应语义区域放大
+       =========================================== */
+    function setupSemanticScreens() {
+      document.querySelectorAll('[data-semantic-screen]').forEach((screen) => {
+        const scope = screen.closest('.feature-layout');
+        const notes = Array.from(scope.querySelectorAll('.feature-note[data-focus]'));
+        const controls = Array.from(scope.querySelectorAll('button[data-focus], .feature-note[data-focus]'));
+        const focus = (value) => {
+          screen.dataset.focus = value;
+          notes.forEach(note => note.classList.toggle('active', note.dataset.focus === value));
+        };
+        controls.forEach(control => control.addEventListener('click', () => focus(control.dataset.focus)));
+      });
+    }
+
+    /* ===========================================
+       COMPARISON LENS COMPONENT
+       滑杆控制模拟对话栏的显隐范围
+       =========================================== */
+    function setupCanvasCompare() {
+      const slider = document.getElementById('canvasSlider');
+      const panel = document.querySelector('#canvasCompare .simulated-panel');
+      if (!slider || !panel) return;
+      const update = () => panel.style.setProperty('--clip', (100 - Number(slider.value)) + '%');
+      slider.addEventListener('input', update);
+      update();
+    }
+
+    /* ===========================================
+       WORKFLOW BEFORE / AFTER LENS
+       每次进入案例页自动扫过一次；拖动滑杆后由用户接管
+       =========================================== */
+    function setupWorkflowComparisons() {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('[data-workflow-compare]').forEach((root) => {
+        const viewport = root.querySelector('.workflow-compare-viewport');
+        const slider = root.querySelector('.workflow-range');
+        const slide = root.closest('.slide');
+        if (!viewport || !slider || !slide) return;
+
+        const target = Number(root.dataset.default || slider.value || 55);
+        let frame = null;
+        const update = (value = Number(slider.value)) => viewport.style.setProperty('--split', value + '%');
+        const cancel = () => {
+          if (frame !== null) cancelAnimationFrame(frame);
+          frame = null;
+        };
+        const animate = () => {
+          cancel();
+          if (reducedMotion) {
+            slider.value = String(target);
+            update(target);
+            return;
+          }
+          const from = 8;
+          const duration = 1050;
+          const started = performance.now();
+          const tick = (now) => {
+            const progress = Math.min(1, (now - started) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const value = from + (target - from) * eased;
+            slider.value = String(value);
+            update(value);
+            frame = progress < 1 ? requestAnimationFrame(tick) : null;
+          };
+          frame = requestAnimationFrame(tick);
+        };
+
+        slider.addEventListener('pointerdown', cancel);
+        slider.addEventListener('input', () => {
+          cancel();
+          update();
+        });
+        slide.addEventListener('slideenter', animate);
+        slider.value = String(target);
+        update(target);
+      });
+    }
+
+    /* ===========================================
+       INTERNAL SCROLL PANELS
+       代码窗滚动时不触发整页翻页
+       =========================================== */
+    function setupScrollPanels() {
+      document.querySelectorAll('[data-scroll-panel]').forEach((panel) => {
+        panel.addEventListener('wheel', (event) => event.stopPropagation(), { passive: true });
+        panel.addEventListener('keydown', (event) => {
+          if (panel.isContentEditable) return;
+          const deltas = { ArrowDown: 48, ArrowUp: -48, PageDown: 420, PageUp: -420 };
+          if (Object.prototype.hasOwnProperty.call(deltas, event.key)) {
+            event.preventDefault();
+            event.stopPropagation();
+            panel.scrollTop += deltas[event.key];
+          } else if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            event.stopPropagation();
+            panel.scrollTop = event.key === 'Home' ? 0 : panel.scrollHeight;
+          }
+        });
+      });
+    }
+
+    /* ===========================================
+       INTERACTIVE PROMPT REACTOR
+       将一句输入拆解为主体、构图、光线、色彩、材质与约束
+       =========================================== */
+    function setupPromptReactor() {
+      const button = document.getElementById('igniteReactor');
+      const input = document.getElementById('reactorInput');
+      const core = document.getElementById('reactorCore');
+      const output = document.getElementById('reactorOutput');
+      const tokens = Array.from(document.querySelectorAll('.reactor-token'));
+      if (!button) return;
+      button.addEventListener('click', () => {
+        const idea = input.value.trim() || '一幅现代建筑景观插画';
+        core.classList.remove('firing');
+        tokens.forEach(token => token.classList.remove('active'));
+        void core.offsetWidth;
+        core.classList.add('firing');
+        tokens.forEach((token, index) => window.setTimeout(() => token.classList.add('active'), index * 90));
+        output.innerHTML = '<b>反应中…</b><br><br>正在拆解主体、构图、光线、色彩、材质与约束。';
+        window.setTimeout(() => {
+          output.innerHTML = '<b>结构化方案</b><br><br><b>主体：</b>' + idea + '<br><b>构图：</b>中远景，高机位俯视，曲线引导线<br><b>光线：</b>柔和环境光，轻微漫反射<br><b>色彩：</b>米白、秋叶橙、嫩粉、深绿色<br><b>材质：</b>纸张颗粒与哑光表面<br><b>约束：</b>保持建筑结构，避免强阴影与霓虹色';
+          core.classList.remove('firing');
+        }, 1050);
+      });
+    }
+
+    /* ===========================================
+       JSON VALIDATOR COMPONENT
+       使用浏览器原生 JSON.parse 实时校验格式
+       =========================================== */
+    function setupJsonValidator() {
+      const input = document.getElementById('jsonInput');
+      const result = document.getElementById('validatorResult');
+      const title = document.getElementById('validatorTitle');
+      const summary = document.getElementById('validatorSummary');
+      const message = document.getElementById('validatorMessage');
+      const orb = document.getElementById('statusOrb');
+      if (!input) return;
+      const validExample = `{
+  "generation_prompt": {
+    "short_prompt": "极简主义建筑景观插画",
+    "recommended_aspect_ratio": "3:4"
+  },
+  "main_palette": ["米白色", "秋叶橙", "深绿色"]
+}`;
+
+      const validate = () => {
+        try {
+          const data = JSON.parse(input.value);
+          const isArray = Array.isArray(data);
+          const count = isArray ? data.length : Object.keys(data || {}).length;
+          result.classList.remove('invalid');
+          orb.textContent = '✓';
+          title.textContent = '格式正确';
+          summary.textContent = '这是一个合法的 JSON ' + (isArray ? '数组' : '对象') + '。';
+          message.textContent = '根类型：' + (isArray ? 'Array' : 'Object') + '\n顶层' + (isArray ? '元素' : '键') + '：' + count + '\n解析状态：Ready';
+        } catch (error) {
+          const match = String(error.message).match(/position\s+(\d+)/i);
+          const position = match ? Number(match[1]) : null;
+          const before = position === null ? '' : input.value.slice(0, position);
+          const line = position === null ? '?' : before.split('\n').length;
+          const column = position === null ? '?' : before.length - before.lastIndexOf('\n');
+          result.classList.add('invalid');
+          orb.textContent = '×';
+          title.textContent = '格式错误';
+          summary.textContent = '请检查双引号、逗号与根结构。';
+          message.textContent = '位置：第 ' + line + ' 行，第 ' + column + ' 列\n\n' + error.message;
+        }
+      };
+
+      input.addEventListener('input', validate);
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Tab') {
+          event.preventDefault();
+          const start = input.selectionStart;
+          input.value = input.value.slice(0, start) + '  ' + input.value.slice(input.selectionEnd);
+          input.selectionStart = input.selectionEnd = start + 2;
+          validate();
+        }
+      });
+      document.getElementById('loadValid').addEventListener('click', () => { input.value = validExample; validate(); });
+      document.getElementById('makeError').addEventListener('click', () => { input.value = validExample.replace('"3:4"', '"3:4",'); validate(); input.focus(); });
+      validate();
+    }
+
+    /* ===========================================
+       BOOTSTRAP & EDIT CONTROL HOVER LOGIC
+       =========================================== */
+    const presentation = new SlidePresentation();
+    const editor = new SlideEditor();
+    const registration = new RegistrationWalkthrough(document.getElementById('registrationDemo'));
+    const registrationSlide = document.querySelector('[data-title="注册流程动画"]');
+    registrationSlide.addEventListener('slideenter', () => registration.play());
+    document.getElementById('replayRegistration').addEventListener('click', () => registration.play());
+    setupSemanticScreens();
+    setupCanvasCompare();
+    setupWorkflowComparisons();
+    setupScrollPanels();
+    setupPromptReactor();
+    setupJsonValidator();
+    if (presentation.currentSlide === 3) registration.play();
+    document.documentElement.dataset.slides = String(presentation.slides.length);
+    document.documentElement.dataset.components = 'registration,semantic-camera,comparison-lens,workflow-comparison,inline-editor';
+    const hotzone = document.querySelector('.edit-hotzone');
+    const editToggle = document.getElementById('editToggle');
+    const saveCopy = document.getElementById('saveCopy');
+    let hideTimeout = null;
+
+    function showEditControls() {
+      clearTimeout(hideTimeout);
+      editToggle.classList.add('show');
+      if (editor.isActive) saveCopy.classList.add('show');
+    }
+
+    function scheduleHideControls() {
+      hideTimeout = window.setTimeout(() => {
+        if (!editor.isActive) {
+          editToggle.classList.remove('show');
+          saveCopy.classList.remove('show');
+        }
+      }, 400);
+    }
+
+    hotzone.addEventListener('mouseenter', showEditControls);
+    hotzone.addEventListener('mouseleave', scheduleHideControls);
+    hotzone.addEventListener('click', () => editor.toggleEditMode());
+    editToggle.addEventListener('mouseenter', showEditControls);
+    editToggle.addEventListener('mouseleave', scheduleHideControls);
+    editToggle.addEventListener('click', () => editor.toggleEditMode());
+    saveCopy.addEventListener('mouseenter', showEditControls);
+    saveCopy.addEventListener('mouseleave', scheduleHideControls);
+    saveCopy.addEventListener('click', () => editor.downloadCopy());
+
+    document.addEventListener('keydown', (event) => {
+      const editingText = event.target && event.target.matches && event.target.matches('input, textarea, [contenteditable="true"]');
+      if (false && (event.key === 'e' || event.key === 'E') && !editingText) editor.toggleEditMode();
+      if (event.key === 'Escape' && editor.isActive) editor.toggleEditMode();
+    });
+  </script>
+</body>
+</html>
