@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="GBC-Lab 生图网站使用技巧课程：注册登录、主要页面、提示词反应堆、JSON 与常用 AI 生图工作流。">
-  <title>GBC-Lab 生图网站使用技巧</title>
+  <meta name="description" content="GBC-Lab 生图网站操作指南：注册登录、主要页面、提示词反应堆、JSON 与常用 AI 生图工作流。">
+  <title>GBC-Lab 生图网站操作指南</title>
 
   <!-- === TYPOGRAPHY: Capsule 的西文与中文配对 === -->
   <link href="fonts/google/font.css" rel="stylesheet">
@@ -1238,62 +1237,6 @@
       font-size: 16px;
     }
 
-    .edit-hotzone {
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 10000;
-      width: 86px;
-      height: 86px;
-      cursor: pointer;
-      display: none !important;
-    }
-
-    .edit-toggle,
-    .save-copy {
-      position: fixed;
-      top: 18px;
-      z-index: 10001;
-      width: 48px;
-      height: 48px;
-      border: 2px solid var(--outline);
-      border-radius: 50%;
-      background: var(--yellow);
-      box-shadow: 4px 4px 0 var(--shadow);
-      opacity: 0;
-      pointer-events: none;
-      cursor: pointer;
-      transition: opacity 0.25s ease, transform 0.2s ease;
-      display: none !important;
-    }
-
-    .edit-toggle { left: 18px; }
-    .save-copy { left: 76px; background: var(--mint); }
-
-    .edit-toggle.show,
-    .edit-toggle.active,
-    .save-copy.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .edit-toggle:hover,
-    .save-copy:hover {
-      transform: translateY(-2px);
-    }
-
-    body.editing [data-editable="true"] {
-      outline: 2px dashed rgba(231, 98, 80, 0.28);
-      outline-offset: 3px;
-      cursor: text;
-    }
-
-    body.editing [data-editable="true"]:hover,
-    body.editing [data-editable="true"]:focus {
-      outline-color: var(--coral);
-      background-color: rgba(255, 255, 255, 0.2);
-    }
-
     /* ===========================================
        COURSE DECK EXTENSIONS
        从组件实验室沉淀出的标题、镜头、对比、反应堆与校验器
@@ -1855,8 +1798,7 @@
     /* ===========================================
        FOCUS & ACCESSIBILITY
        =========================================== */
-    button:focus-visible,
-    [contenteditable="true"]:focus-visible {
+    button:focus-visible {
       outline: 4px solid var(--sky);
       outline-offset: 4px;
     }
@@ -1865,13 +1807,13 @@
 
 <body>
   <!-- === FIXED VIEWPORT & STAGE === -->
-  <div class="deck-viewport" aria-label="GBC-Lab 生图网站使用教程演示文稿">
+  <div class="deck-viewport" aria-label="GBC-Lab 生图网站操作指南演示文稿">
     <main class="deck-stage" id="deckStage">
 
       <!-- =========================================
            SLIDE 01 — COVER / KINETIC TITLE
            ========================================= -->
-      <section class="slide cover-slide active" aria-label="封面" data-title="封面" data-edit-revision="2">
+      <section class="slide cover-slide active visible" aria-label="封面" data-title="封面" aria-hidden="false">
         <div class="confetti-pill float-slow" style="left:108px;top:122px;background:var(--coral);--rot:-12deg">创作</div>
         <div class="confetti-pill circle float-slow" style="right:178px;top:112px;background:var(--lime);--rot:9deg">AI</div>
         <div class="confetti-pill float-slow" style="right:85px;top:340px;background:var(--sky);--rot:14deg">画布</div>
@@ -1880,43 +1822,43 @@
         <div class="confetti-pill circle float-slow" style="left:340px;bottom:118px;background:var(--peach);--rot:14deg">∞</div>
         <div class="confetti-pill float-slow" style="right:520px;bottom:82px;background:var(--mint);--rot:6deg">工作流</div>
         <div class="cover-core">
-          <div class="cover-title-pill reveal" style="--delay:.05s" data-editable="true">GBC-LAB · PRACTICAL GUIDE</div>
-          <h1 class="reveal" style="--delay:.16s" data-editable="true">GBC-Lab 生图网站<br>使用技巧</h1>
-          <p class="subtitle reveal" style="--delay:.29s" data-editable="true">从注册登录到结构化提示词，建立一条可复用的 AI 图像创作路径</p>
+          <div class="cover-title-pill reveal" style="--delay:.05s">GBC-LAB ·&nbsp;<span style="letter-spacing: 2.52px;">OPERATING GUIDE</span></div>
+          <h1 class="reveal" style="--delay:.16s">GBC-Lab 生图网站<br>操作指南</h1>
+          <p class="subtitle reveal" style="--delay:.29s"><br></p>
           <div class="accent-line reveal" style="--delay:.38s;margin-left:auto;margin-right:auto"></div>
         </div>
-        <div class="cover-orbit reveal" style="--delay:.42s" aria-label="课程共二十三页">23<br>页</div>
+        <div class="cover-orbit reveal" style="--delay:.42s" aria-label="课程共二十三页">指南</div>
       </section>
 
       <!-- =========================================
            SLIDE 02 — COURSE MAP
            ========================================= -->
-      <section class="slide" aria-label="课程地图" data-title="课程地图" data-edit-revision="2">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">00 · 课程地图</span><h2 class="reveal" style="--delay:.08s">从账号到工作流，一条完整创作链</h2></div><p class="slide-kicker reveal" style="--delay:.16s">教学型阅读稿 · 23 页 · 5 个互动组件</p></header>
+      <section class="slide" aria-label="课程地图" data-title="课程地图" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">00 · 课程地图</span><h2 class="reveal" style="--delay:.08s"><br></h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="course-map">
-          <article class="pill-card course-card reveal" style="--delay:.10s;--route:38%;--route-color:var(--coral)"><div class="map-no">01</div><h3>注册与登录</h3><p>邮箱注册、确认邮件、登录进入创作环境。</p><div class="course-route"></div></article>
-          <article class="pill-card course-card reveal" style="--delay:.17s;--route:61%;--route-color:var(--sky)"><div class="map-no">02</div><h3>三个主要页面</h3><p>首页承接灵感，项目页管理资产，画布页完成创作。</p><div class="course-route"></div></article>
+          <article class="pill-card course-card reveal" style="--delay:.10s;--route:38%;--route-color:var(--coral)"><div class="map-no">01</div><h3>注册与登录</h3><p>邮箱注册、确认邮件、登录进入网站开始创作。</p><div class="course-route"></div></article>
+          <article class="pill-card course-card reveal" style="--delay:.17s;--route:61%;--route-color:var(--sky)"><div class="map-no">02</div><h3>三个主要页面</h3><p>首页、项目页、画布页。</p><div class="course-route"></div></article>
           <article class="pill-card course-card reveal" style="--delay:.24s;--route:82%;--route-color:var(--lime)"><div class="map-no">03</div><h3>提示词反应堆</h3><p>用参考图反推结构化提示词，并理解 JSON。</p><div class="course-route"></div></article>
-          <article class="pill-card course-card reveal" style="--delay:.31s;--route:100%;--route-color:var(--violet)"><div class="map-no">04</div><h3>AI 生图工作流</h3><p>Mapping、模型图、渲染图与简历换人像。</p><div class="course-route"></div></article>
+          <article class="pill-card course-card reveal" style="--delay:.31s;--route:100%;--route-color:var(--violet)"><div class="map-no">04</div><h3>常用AI 生图类型</h3><p>Mapping、模型图、渲染图与简历。</p><div class="course-route"></div></article>
         </div>
       </section>
 
       <!-- =========================================
            SLIDE 03 — LOGIN & REGISTER
            ========================================= -->
-      <section class="slide section-lead" aria-label="登录与注册" data-title="登录与注册" data-part="01">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">01 · 注册与登录</span><h2 class="reveal" style="--delay:.08s">邮箱是进入 GBC-Lab 的第一把钥匙</h2></div><p class="slide-kicker reveal" style="--delay:.16s">邮箱中不能带空格；首次注册需确认邮件</p></header>
+      <section class="slide section-lead" aria-label="登录与注册" data-title="登录与注册" data-part="01" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">01 · 注册与登录</span><h2 class="reveal" style="--delay:.08s">通过邮箱进行注册和登录</h2></div><p class="slide-kicker reveal" style="--delay:.16s">邮箱中不能带空格<div>首次注册需确认邮件</div></p></header>
         <div class="auth-grid">
           <article class="pill-card auth-card reveal" style="--delay:.13s"><figure class="visual-frame contain"><img src="GBC-Lab生图网站使用技巧-assets/login.png" alt="GBC-Lab 登录页面"></figure><footer><strong>已有账号</strong><span class="mini-pill" style="background:var(--sky)">邮箱 + 密码 → 登录</span></footer></article>
-          <article class="pill-card auth-card reveal" style="--delay:.21s"><figure class="visual-frame contain"><img src="GBC-Lab生图网站使用技巧-assets/register.png" alt="GBC-Lab 注册页面"></figure><footer><strong>首次使用</strong><span class="mini-pill" style="background:var(--lime)">邮箱 → 密码 → 确认密码</span></footer></article>
+          <article class="pill-card auth-card reveal" style="--delay:.21s"><figure class="visual-frame contain"><img src="GBC-Lab生图网站使用技巧-assets/register.png" alt="GBC-Lab 注册页面"></figure><footer><strong>首次使用</strong><span class="mini-pill" style="background:var(--lime)">注册 → 邮件确认 → 跳转登录</span></footer></article>
         </div>
       </section>
 
       <!-- =========================================
            SLIDE 04 — REGISTRATION WALKTHROUGH
            ========================================= -->
-      <section class="slide" aria-label="注册流程动画" data-title="注册流程动画">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">注册登录动效 · WALKTHROUGH</span><h2 class="reveal" style="--delay:.08s">四步完成账号激活</h2></div><button class="button-pill reveal" style="--delay:.16s" id="replayRegistration" type="button">↻ 重播流程</button></header>
+      <section class="slide" aria-label="注册流程动画" data-title="注册流程动画" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal"><span style="letter-spacing: 1.52px;">01 · 注册与登录</span></span><h2 class="reveal" style="--delay:.08s">四步完成账号激活</h2></div><button class="button-pill reveal" style="--delay:.16s" id="replayRegistration" type="button">↻ 重播流程</button></header>
         <div class="walkthrough-layout reveal" style="--delay:.14s" id="registrationDemo">
           <div class="walkthrough-player" aria-label="注册登录过程动画">
             <div class="walkthrough-topbar"><span class="mini-pill">www.gbclab-ai.com</span><span class="mini-pill" id="walkthroughCaption" style="background:var(--yellow)">打开网站</span></div>
@@ -1937,10 +1879,10 @@
       <!-- =========================================
            SLIDE 05 — THREE MAIN PAGES
            ========================================= -->
-      <section class="slide section-lead" aria-label="三个主要页面" data-title="三个主要页面" data-part="02">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">02 · 三个主要页面</span><h2 class="reveal" style="--delay:.08s">三个页面，组成完整创作闭环</h2></div><p class="slide-kicker reveal" style="--delay:.16s">开始 → 管理 → 创作</p></header>
+      <section class="slide section-lead" aria-label="三个主要页面" data-title="三个主要页面" data-part="02" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">02 · 三个主要页面</span><h2 class="reveal" style="--delay:.08s"><br></h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="page-overview">
-          <article class="pill-card reveal" style="--delay:.12s;background:color-mix(in srgb,var(--coral) 28%,white)"><div class="icon-disc">01</div><h3>首页</h3><p>输入文字与图片即可生图；自动创建画布，并继续最近项目。</p></article>
+          <article class="pill-card reveal" style="--delay:.12s;background:color-mix(in srgb,var(--coral) 28%,white)"><div class="icon-disc">01</div><h3>首页</h3><p>输入文字与图片，点击发送即可自动创建画布并生图。<div>下方展示最近更新项目，可从项目列表新建或打开已有项目继续编辑。</div></p></article>
           <article class="pill-card reveal" style="--delay:.20s;background:color-mix(in srgb,var(--sky) 30%,white)"><div class="icon-disc sky">02</div><h3>项目页</h3><p>列表展示全部项目；新建、打开并管理长期创作资产。</p></article>
           <article class="pill-card reveal" style="--delay:.28s;background:color-mix(in srgb,var(--lime) 30%,white)"><div class="icon-disc lime">03</div><h3>画布页</h3><p>左侧无限画布 + 右侧对话栏，创作、编辑与生图都在这里发生。</p></article>
         </div>
@@ -1949,12 +1891,12 @@
       <!-- =========================================
            SLIDE 06 — HOME / SEMANTIC CAMERA
            ========================================= -->
-      <section class="slide" aria-label="首页" data-title="首页">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 01 · 首页</span><h2 class="reveal" style="--delay:.08s">一句描述，直接开始一个新画布</h2></div><p class="slide-kicker reveal" style="--delay:.16s">点击 A / B / C 观察语义镜头</p></header>
+      <section class="slide" aria-label="首页" data-title="首页" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 01 · 首页</span><h2 class="reveal" style="--delay:.08s">输入描述创建新画布</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="feature-layout">
-          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen data-semantic-page="home" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/home.png" alt="GBC-Lab 首页界面"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
+          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen="" data-semantic-page="home" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/home.png" alt="GBC-Lab 首页界面"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
           <div class="feature-notes">
-            <article class="pill-card feature-note active reveal" style="--delay:.16s" data-focus="1"><span class="label">A · 起点</span><h3>首页即入口</h3><p>对话框可同时接收文字和图片，不必先进入项目页。</p></article>
+            <article class="pill-card feature-note active reveal" style="--delay:.16s" data-focus="1"><span class="label">A · 起点</span><h3>首页即入口</h3><p>首页对话框可直接发送生图请求，不必先进入项目页。</p></article>
             <article class="pill-card feature-note reveal" style="--delay:.22s" data-focus="2"><span class="label">B · 生图</span><h3>输入即创建</h3><p>提交后自动创建画布，并跳转到画布页继续编辑。</p></article>
             <article class="pill-card feature-note reveal" style="--delay:.28s" data-focus="3"><span class="label">C · 续作</span><h3>最近项目</h3><p>新建项目，或打开已有项目继续编辑。</p></article>
           </div>
@@ -1964,14 +1906,14 @@
       <!-- =========================================
            SLIDE 07 — PROJECTS / SEMANTIC CAMERA
            ========================================= -->
-      <section class="slide" aria-label="项目页" data-title="项目页">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 02 · 项目页</span><h2 class="reveal" style="--delay:.08s">所有创作，以项目卡片重新被找到</h2></div><p class="slide-kicker reveal" style="--delay:.16s">缩略图是线索，项目是长期容器</p></header>
+      <section class="slide" aria-label="项目页" data-title="项目页" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 02 · 项目页</span><h2 class="reveal" style="--delay:.08s">所有创作项目以卡片形式呈现</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="feature-layout">
-          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen data-semantic-page="projects" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/projects.png" alt="GBC-Lab 项目页界面"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
+          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen="" data-semantic-page="projects" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/projects.png" alt="GBC-Lab 项目页界面"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
           <div class="feature-notes">
             <article class="pill-card feature-note active reveal" style="--delay:.16s" data-focus="1"><span class="label">A · 总览</span><h3>网格化项目库</h3><p>以卡片浏览全部项目，缩略图提供快速视觉线索。</p></article>
             <article class="pill-card feature-note reveal" style="--delay:.22s" data-focus="2"><span class="label">B · 新建</span><h3>一键创建项目</h3><p>空白卡片承担新建入口，新任务不需要复杂配置。</p></article>
-            <article class="pill-card feature-note reveal" style="--delay:.28s" data-focus="3"><span class="label">C · 继续</span><h3>打开已有项目</h3><p>点击卡片进入对应画布，延续上一轮对话与编辑。</p></article>
+            <article class="pill-card feature-note reveal" style="--delay:.28s" data-focus="3"><span class="label">C · 继续</span><h3>打开已有项目</h3><p>点击卡片进入对应画布，延续创作与编辑。</p></article>
           </div>
         </div>
       </section>
@@ -1979,10 +1921,10 @@
       <!-- =========================================
            SLIDE 08 — CANVAS / SEMANTIC CAMERA
            ========================================= -->
-      <section class="slide" aria-label="画布页" data-title="画布页">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 03 · 画布页</span><h2 class="reveal" style="--delay:.08s">左边无限画布，右边生成对话</h2></div><p class="slide-kicker reveal" style="--delay:.16s">画布与对话栏均可被折叠或扩展</p></header>
+      <section class="slide" aria-label="画布页" data-title="画布页" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">PAGE 03 · 画布页</span><h2 class="reveal" style="--delay:.08s">左边无限画布，右边生成对话</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="feature-layout">
-          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen data-semantic-page="canvas" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/canvas-panel.png" alt="GBC-Lab 画布页与右侧对话栏"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
+          <div class="semantic-screen reveal" style="--delay:.13s" data-semantic-screen="" data-semantic-page="canvas" data-focus="1"><figure class="visual-frame"><img src="GBC-Lab生图网站使用技巧-assets/canvas-panel.png" alt="GBC-Lab 画布页与右侧对话栏"></figure><button class="focus-hotspot h1" type="button" data-focus="1">A</button><button class="focus-hotspot h2" type="button" data-focus="2">B</button><button class="focus-hotspot h3" type="button" data-focus="3">C</button></div>
           <div class="feature-notes">
             <article class="pill-card feature-note active reveal" style="--delay:.16s" data-focus="1"><span class="label">A · 画布</span><h3>自由放置与锁定</h3><p>粘贴上传图片；生成图自动进入画布，可拖动、摆放与锁定。</p></article>
             <article class="pill-card feature-note reveal" style="--delay:.22s" data-focus="2"><span class="label">B · 工具栏</span><h3>基础标注能力</h3><p>文字、画线、橡皮擦、颜色与线宽集中在画布下方。</p></article>
@@ -1994,32 +1936,32 @@
       <!-- =========================================
            SLIDE 09 — INFINITE CANVAS COMPARISON
            ========================================= -->
-      <section class="slide" aria-label="无限画布对比" data-title="无限画布">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">无限画布 · COMPARISON LENS</span><h2 class="reveal" style="--delay:.08s">对话栏可收起，让画布重新占满整页</h2></div><p class="slide-kicker reveal" style="--delay:.16s">拖动下方滑杆比较两种状态</p></header>
-        <div class="canvas-demo reveal" style="--delay:.13s" id="canvasCompare"><img src="GBC-Lab生图网站使用技巧-assets/canvas-full.png" alt="GBC-Lab 全屏画布模式"><span class="compare-label left">整页画布</span><span class="compare-label right">展开对话栏</span><aside class="simulated-panel"><h3>开始创作</h3><p class="muted small">输入文字、上传图片并选择模型。</p><div class="simulated-input"><p>今天我们要创作什么</p><div class="input-toolbar"><span class="mini-pill">Nano Pro</span><span class="mini-pill">1K · 1:1</span><span class="mini-pill" style="background:var(--yellow)">20 粒子</span></div></div></aside><input class="canvas-slider" id="canvasSlider" type="range" min="0" max="100" value="68" aria-label="比较整页画布与展开对话栏"></div>
+      <section class="slide" aria-label="无限画布对比" data-title="无限画布" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">无限画布 · COMPARISON LENS</span><h2 class="reveal" style="--delay:.08s">对话栏可收起，让画布占满整页</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
+        <div class="canvas-demo reveal" style="--delay:.13s" id="canvasCompare"><img src="GBC-Lab生图网站使用技巧-assets/canvas-full.png" alt="GBC-Lab 全屏画布模式"><span class="compare-label left">整页画布</span><span class="compare-label right">展开/收起对话栏</span><aside class="simulated-panel" style="--clip: 32%;"><h3>开始创作</h3><p class="muted small">输入文字、上传图片并选择模型。</p><div class="simulated-input"><p>今天我们要创作什么</p><div class="input-toolbar"><span class="mini-pill">Nano Pro</span><span class="mini-pill">1K · 1:1</span><span class="mini-pill" style="background:var(--yellow)">20 粒子</span></div></div></aside><input class="canvas-slider" id="canvasSlider" type="range" min="0" max="100" value="68" aria-label="比较整页画布与展开对话栏"></div>
       </section>
 
       <!-- =========================================
            SLIDE 10 — INPUT ANATOMY
            ========================================= -->
-      <section class="slide" aria-label="画布输入框拆解" data-title="输入框拆解">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">画布输入框 · INPUT ANATOMY</span><h2 class="reveal" style="--delay:.08s">输入框不是一格文字，而是一套生成控制台</h2></div><p class="slide-kicker reveal" style="--delay:.16s">长提示词时可以展开输入框</p></header>
-        <div class="input-stage reveal" style="--delay:.14s"><article class="anatomy-callout c1"><strong>输入 / 展开</strong><span>长提示词时展开，保持编辑节奏。</span></article><article class="anatomy-callout c2"><strong>上传参考图</strong><span>粘贴或点击上传视觉依据。</span></article><article class="anatomy-callout c3"><strong>模型 / 配置</strong><span>选择模型、分辨率与比例。</span></article><article class="anatomy-callout c4"><strong>反应堆入口</strong><span>把参考图反推为结构化提示词。</span></article><textarea aria-label="示例提示词">一幅宁静的建筑景观插画，柔和环境光，米白与秋叶橙配色，曲线步道连接多层退台建筑。</textarea><footer><div><span class="mini-pill">＋ 图片</span><span class="mini-pill" style="background:var(--lavender)">⚛ 反应堆</span></div><div><span class="mini-pill">Nano Pro</span><span class="mini-pill">1K · 3:4</span><button class="button-pill" type="button">↑ 生成</button></div></footer></div>
+      <section class="slide" aria-label="画布输入框拆解" data-title="输入框拆解" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">画布输入框 · INPUT ANATOMY</span><h2 class="reveal" style="--delay:.08s"><br></h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
+        <div class="input-stage reveal" style="--delay:.14s"><article class="anatomy-callout c1"><strong>输入 / 展开</strong><span>长提示词时展开，保持编辑节奏。</span></article><article class="anatomy-callout c2"><strong>上传参考图</strong><span>粘贴或点击上传图片。</span></article><article class="anatomy-callout c3"><strong>模型 / 配置</strong><span>选择模型、质量、分辨率与比例。</span></article><article class="anatomy-callout c4"><strong>反应堆入口</strong><span>把参考图反推为自然语言或结构化提示词。</span></article><textarea aria-label="示例提示词">一幅宁静的建筑景观插画，柔和环境光，米白与秋叶橙配色，曲线步道连接多层退台建筑。</textarea><footer><div><span class="mini-pill">＋ 图片</span><span class="mini-pill" style="background:var(--lavender)">⚛ 反应堆</span></div><div><span class="mini-pill">Nano Pro</span><span class="mini-pill">1K · 3:4</span><button class="button-pill" type="button">↑ 生成</button></div></footer></div>
       </section>
 
       <!-- =========================================
            SLIDE 11 — PROMPT REACTOR ENTRY MAP
            ========================================= -->
-      <section class="slide section-lead" aria-label="提示词反应堆四个入口" data-title="反应堆入口" data-part="03">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">03 · 提示词反应堆</span><h2 class="reveal" style="--delay:.08s">四个入口，同一套提示词能力</h2></div><p class="slide-kicker reveal" style="--delay:.16s">从任何创作节点进入，都能回到画布</p></header>
+      <section class="slide section-lead" aria-label="提示词反应堆四个入口" data-title="反应堆入口" data-part="03" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">03 · 提示词反应堆功能介绍</span><h2 class="reveal" style="--delay:.08s">四个入口，同一套提示词能力</h2></div><p class="slide-kicker reveal" style="--delay:.16s">从任何创作节点进入都能回到画布</p></header>
         <div class="entry-map reveal" style="--delay:.14s"><div class="entry-core"><div><strong>反应堆</strong><p class="tiny">IMAGE → PROMPT</p></div></div><article class="entry-node e1"><span class="node-no">1</span><div><strong>首页输入框</strong><span>从灵感起点直接进入</span></div></article><article class="entry-node e2"><span class="node-no">2</span><div><strong>首页侧边栏</strong><span>独立打开反应堆工具</span></div></article><article class="entry-node e3"><span class="node-no">3</span><div><strong>项目页侧边栏</strong><span>管理项目时随时调用</span></div></article><article class="entry-node e4"><span class="node-no">4</span><div><strong>画布页输入框</strong><span>生成后直接追加或填入</span></div></article></div>
       </section>
 
       <!-- =========================================
            SLIDE 12 — PROMPT REACTOR FLOW
            ========================================= -->
-      <section class="slide" aria-label="提示词反应堆使用流程" data-title="反应堆使用流程" data-edit-revision="3">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">反应堆 · JSON PROMPT</span><h2 class="reveal" style="--delay:.08s">从参考图到完整 JSON 结构提示词</h2></div><p class="slide-kicker reveal" style="--delay:.16s">右侧为大纲完整示例，可滚动查看全部字段</p></header>
+      <section class="slide" aria-label="提示词反应堆使用流程" data-title="反应堆使用流程" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">反应堆 · JSON PROMPT</span><h2 class="reveal" style="--delay:.08s">从参考图到完整 JSON 结构提示词</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="reactor-json-demo reveal" style="--delay:.14s">
           <aside class="reactor-json-source">
             <figure><img src="GBC-Lab生图网站使用技巧-assets/44faaa115b7e5cadf07c66e69ab3c80f.jpg" alt="现代白色退台建筑与秋季景观插画参考图"></figure>
@@ -2034,7 +1976,7 @@
           </aside>
           <article class="reactor-json-code">
             <header><strong>OUTLINE · COMPLETE PROMPT.JSON</strong><span>完整结构 · 滚动查看 ↓</span></header>
-            <pre data-scroll-panel tabindex="0" aria-label="大纲中的完整 JSON 结构提示词示例">{
+            <pre data-scroll-panel="" tabindex="0" aria-label="大纲中的完整 JSON 结构提示词示例">{
   "generation_prompt": {
     "full_prompt": "一幅极简主义建筑与景观设计插画，扁平插画风格，带有些许纸张颗粒质感。画面右侧是一栋现代多层圆形白色退台建筑，层层平台上种满绿色植物与树木。左侧是由曲线型步道、台阶和弧形花坛组成的公共广场。广场上散落着不同颜色的秋季树木，包括橙色、粉色、嫩绿色和深绿色。许多微型人物在广场和建筑阳台上散步、休憩、交谈。整体色彩温暖柔和，以米白色为基调，搭配温和的秋季色彩。光线柔和均匀，没有强烈的阴影，呈现出宁静温馨的城市公共空间氛围。",
     "short_prompt": "极简主义建筑景观插画，扁平化纸质纹理，现代退台圆形建筑，秋季彩色树木与散落的微型人物，柔和温暖色调"
@@ -2134,14 +2076,14 @@
       <!-- =========================================
            SLIDE 14 — JSON CORE STRUCTURES
            ========================================= -->
-      <section class="slide" aria-label="JSON 核心结构" data-title="JSON 核心结构" data-edit-revision="2">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON · 轻量级数据交换格式</span><h2 class="reveal" style="--delay:.08s">人能读，机器也能解析</h2></div><p class="slide-kicker reveal" style="--delay:.16s">先认识两种核心容器：对象与数组</p></header>
+      <section class="slide" aria-label="JSON 核心结构" data-title="JSON 核心结构" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON · 轻量级数据交换格式</span><h2 class="reveal" style="--delay:.08s">人能读，机器也能解析</h2></div><p class="slide-kicker reveal" style="--delay:.16s">两种核心结构：对象与数组</p></header>
         <div class="json-structures array-demo">
           <article class="pill-card json-structure reveal" style="--delay:.13s"><div class="json-symbol">{ }</div><h3>对象 Object</h3><p class="small muted">一组无序的键值对。键必须是直引号字符串，键和值使用冒号分隔。</p><pre>{
   "style": "极简主义",
   "ratio": "3:4"
 }</pre></article>
-          <article class="pill-card json-structure reveal" style="--delay:.21s"><div class="json-symbol" style="background:var(--sky)">[ ]</div><h3>数组 Array</h3><p class="small muted">同一字段既可写成字符串数组，也可用对象数组为每个元素补充属性。</p><div class="json-array-variants"><div class="json-variant"><strong>写法 1 · 字符串数组</strong><pre>"secondary_subjects": [
+          <article class="pill-card json-structure reveal" style="--delay:.21s"><div class="json-symbol" style="background:var(--sky)">[ ]</div><h3>数组 Array</h3><p class="small muted">一个有序的值列表。值之间用逗号分隔，数组中的元素可以是任意类型（包括对象和数字本身）。</p><div class="json-array-variants"><div class="json-variant"><strong>写法 1 · 字符串数组</strong><pre>"secondary_subjects": [
   "微型活动人物",
   "多彩的秋季树木",
   "曲线形花坛与台阶"
@@ -2168,13 +2110,13 @@
       <!-- =========================================
            SLIDE 15 — JSON VALUE TYPES
            ========================================= -->
-      <section class="slide" aria-label="JSON 六种值类型" data-title="JSON 值类型">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON · VALUE TYPES</span><h2 class="reveal" style="--delay:.08s">JSON 的值只有六种合法类型</h2></div><p class="slide-kicker reveal" style="--delay:.16s">类型越明确，提示词越容易被稳定编辑</p></header>
+      <section class="slide" aria-label="JSON 六种值类型" data-title="JSON 值类型" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON · VALUE TYPES</span><h2 class="reveal" style="--delay:.08s">JSON 的值只有六种合法类型</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="json-table-wrap reveal" style="--delay:.14s">
           <table class="json-table" aria-label="JSON 六种值类型"><thead><tr><th style="width:18%">类型</th><th style="width:52%">说明</th><th>示例</th></tr></thead><tbody>
-            <tr><td>字符串</td><td>必须用双引号包裹，支持 Unicode。</td><td><code>"你好"</code> <code>"name"</code></td></tr>
-            <tr><td>数字</td><td>整数或浮点数；不允许 NaN、Infinity。</td><td><code>123</code> <code>-45.6</code></td></tr>
-            <tr><td>布尔值</td><td>只有两个值，用于开关与判断。</td><td><code>true</code> <code>false</code></td></tr>
+            <tr><td>字符串</td><td>必须用双引号包裹。</td><td><code>"你好"</code> <code>"name"</code></td></tr>
+            <tr><td>数字</td><td>整数或浮点数。</td><td><code>123</code> <code>/ -45.6</code></td></tr>
+            <tr><td>布尔值</td><td>只有两个值，用于开关与判断。</td><td><code>true</code> <code>/ false</code></td></tr>
             <tr><td>空值</td><td>表示“无”或“空”。</td><td><code>null</code></td></tr>
             <tr><td>对象</td><td>无序的键值对集合。</td><td><code>{"age": 30}</code></td></tr>
             <tr><td>数组</td><td>有序的值列表。</td><td><code>[1, 2, 3]</code></td></tr>
@@ -2185,7 +2127,7 @@
       <!-- =========================================
            SLIDE 16 — JSON HARD RULES
            ========================================= -->
-      <section class="slide" aria-label="JSON 硬性规则" data-title="JSON 硬性规则">
+      <section class="slide" aria-label="JSON 硬性规则" data-title="JSON 硬性规则" aria-hidden="true">
         <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON · HARD RULES</span><h2 class="reveal" style="--delay:.08s">六条硬规则，避免格式报错</h2></div><p class="slide-kicker reveal" style="--delay:.16s">空格、换行与缩进只影响可读性</p></header>
         <div class="json-rule-grid">
           <article class="pill-card json-rule reveal" style="--delay:.10s;background:color-mix(in srgb,var(--coral) 30%,white)"><h3>键用双引号</h3><p>不能写成裸键或单引号。</p><code>"key": "value"</code></article>
@@ -2200,8 +2142,8 @@
       <!-- =========================================
            SLIDE 18 — JSON PROMPT ANATOMY
            ========================================= -->
-      <section class="slide" aria-label="结构化提示词解剖" data-title="结构化提示词解剖" data-edit-revision="2">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON PROMPT · ANATOMY</span><h2 class="reveal" style="--delay:.08s">左边是完整提示词，右边是对应信息结构</h2></div><p class="slide-kicker reveal" style="--delay:.16s">每一组字段都可以单独修改、替换与复用</p></header>
+      <section class="slide" aria-label="结构化提示词解剖" data-title="结构化提示词解剖" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">JSON PROMPT · ANATOMY</span><h2 class="reveal" style="--delay:.08s">提示词可拆成可编辑与复用的多组信息</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="json-anatomy-layout reveal" style="--delay:.14s">
           <article class="json-full-prompt"><div class="code-label"><span>COMPLETE PROMPT.JSON</span><span>VALID JSON</span></div><pre>{
   "generation_prompt": {
@@ -2249,12 +2191,12 @@
       <!-- =========================================
            SLIDE 19 — WORKFLOW MAP
            ========================================= -->
-      <section class="slide section-lead" aria-label="常用 AI 生图工作流" data-title="常用 AI 生图工作流" data-part="04">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">04 · 常用 AI 生图工作流</span><h2 class="reveal" style="--delay:.08s">四条工作流，把方法变成可复用案例</h2></div><p class="slide-kicker reveal" style="--delay:.16s">每条都保留：原图 → 提示词 → 模型 → 生成图</p></header>
+      <section class="slide section-lead" aria-label="常用 AI 生图工作流" data-title="常用 AI 生图工作流" data-part="04" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">04 · 常用 AI 生图类型</span><h2 class="reveal" style="--delay:.08s">可复用案例</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="workflow-grid-4">
           <article class="pill-card workflow-card-4 reveal" style="--delay:.10s"><div class="icon-disc">01</div><h3>Mapping</h3><p>卫星图 → 竞赛风格分析图底图</p><div class="mini-flow"><span>卫星图</span><b>→</b><span>配色规则</span><b>→</b><span>分析图</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">GPT Image 2</span></article>
           <article class="pill-card workflow-card-4 reveal" style="--delay:.17s"><div class="icon-disc sky">02</div><h3>模型图</h3><p>景观平面图 → 手工地形白模</p><div class="mini-flow"><span>平面图</span><b>→</b><span>材质规则</span><b>→</b><span>白模</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">Nano Banana 2</span></article>
-          <article class="pill-card workflow-card-4 reveal" style="--delay:.24s"><div class="icon-disc lime">03</div><h3>渲染图</h3><p>简单模型 → 城市湿地渲染图</p><div class="mini-flow"><span>模型</span><b>→</b><span>场景描述</span><b>→</b><span>渲染图</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">GPT Image 2 · 2 页</span></article>
+          <article class="pill-card workflow-card-4 reveal" style="--delay:.24s"><div class="icon-disc lime">03</div><h3>渲染图</h3><p>简单模型 → 城市湿地渲染图</p><div class="mini-flow"><span>模型</span><b>→</b><span>场景描述</span><b>→</b><span>渲染图</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">GPT Image 2</span></article>
           <article class="pill-card workflow-card-4 reveal" style="--delay:.31s"><div class="icon-disc violet">04</div><h3>简历</h3><p>简历模板 + 人像参考 → 换人像结果</p><div class="mini-flow"><span>模板</span><b>＋</b><span>人像</span><b>→</b><span>结果</span></div><span class="status-pill" style="position:absolute;left:28px;bottom:28px">GPT Image 2</span></article>
         </div>
       </section>
@@ -2262,11 +2204,11 @@
       <!-- =========================================
            SLIDE 20 — WORKFLOW CASE: MAPPING
            ========================================= -->
-      <section class="slide" aria-label="Mapping 工作流案例" data-title="Mapping 工作流案例">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">WORKFLOW 01 · MAPPING</span><h2 class="reveal" style="--delay:.08s">从真实卫星纹理，提炼竞赛级信息底图</h2></div><p class="slide-kicker reveal" style="--delay:.16s">拖动滑杆，观察语义分层后的图面变化</p></header>
+      <section class="slide" aria-label="Mapping 工作流案例" data-title="Mapping 工作流案例" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">CASE 01 · MAPPING</span><h2 class="reveal" style="--delay:.08s">从真实卫星纹理，提炼竞赛级信息底图</h2></div><p class="slide-kicker reveal" style="--delay:.16s">定义图片类型、提出具体要求</p></header>
         <div class="workflow-case-layout reveal" style="--delay:.14s">
-          <article class="workflow-compare-card" data-workflow-compare data-default="58">
-            <div class="workflow-compare-viewport">
+          <article class="workflow-compare-card" data-workflow-compare="" data-default="58">
+            <div class="workflow-compare-viewport" style="--split: 58%;">
               <div class="workflow-base"><img src="GBC-Lab生图网站使用技巧-assets/workflow-mapping-source.jpg" alt="Mapping 工作流原始卫星图"></div>
               <div class="workflow-after"><img src="GBC-Lab生图网站使用技巧-assets/workflow-mapping-output.jpg" alt="Mapping 风格分析图生成结果"></div>
               <span class="workflow-image-label source">原图 · SATELLITE</span><span class="workflow-image-label output">生成图 · MAPPING</span><span class="workflow-divider" aria-hidden="true"></span>
@@ -2285,11 +2227,11 @@
       <!-- =========================================
            SLIDE 21 — WORKFLOW CASE: MODEL
            ========================================= -->
-      <section class="slide" aria-label="地形白模工作流案例" data-title="地形白模工作流案例" data-edit-revision="3">
+      <section class="slide" aria-label="地形白模工作流案例" data-title="地形白模工作流案例" aria-hidden="true">
         <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">WORKFLOW 02 · TERRAIN MODEL</span><h2 class="reveal" style="--delay:.08s">把等高线，翻译成可以看见的层叠地形</h2></div><p class="slide-kicker reveal" style="--delay:.16s">重点控制：白模质感、道路层级、水体材质与文字删除</p></header>
         <div class="workflow-case-layout reveal" style="--delay:.14s">
-          <article class="workflow-compare-card" data-workflow-compare data-default="54">
-            <div class="workflow-compare-viewport">
+          <article class="workflow-compare-card" data-workflow-compare="" data-default="54">
+            <div class="workflow-compare-viewport" style="--split: 54%;">
               <div class="workflow-base"><img src="GBC-Lab生图网站使用技巧-assets/workflow-model-source.jpg" alt="地形白模工作流原始平面图"></div>
               <div class="workflow-after"><img src="GBC-Lab生图网站使用技巧-assets/workflow-model-output.jpg" alt="手工地形白模生成结果"></div>
               <span class="workflow-image-label source">原图 · PLAN</span><span class="workflow-image-label output">生成图 · WHITE MODEL</span><span class="workflow-divider" aria-hidden="true"></span>
@@ -2308,11 +2250,11 @@
       <!-- =========================================
            SLIDE 22 — WORKFLOW CASE: RENDER
            ========================================= -->
-      <section class="slide" aria-label="渲染图工作流案例" data-title="渲染图工作流案例">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">WORKFLOW 03 · RENDER</span><h2 class="reveal" style="--delay:.08s">先锁定结构，再补上真实世界的材质与光</h2></div><p class="slide-kicker reveal" style="--delay:.16s">第一层提示词：不改视角、不改比例、明确替换对象</p></header>
+      <section class="slide" aria-label="渲染图工作流案例" data-title="渲染图工作流案例" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">CAESE 03 · RENDER</span><h2 class="reveal" style="--delay:.08s">先锁定结构，再补上真实世界的材质与光</h2></div><p class="slide-kicker reveal" style="--delay:.16s">第一层提示词：不改视角、不改比例、明确替换对象</p></header>
         <div class="workflow-case-layout reveal" style="--delay:.14s">
-          <article class="workflow-compare-card" data-workflow-compare data-default="52">
-            <div class="workflow-compare-viewport">
+          <article class="workflow-compare-card" data-workflow-compare="" data-default="52">
+            <div class="workflow-compare-viewport" style="--split: 52%;">
               <div class="workflow-base"><img src="GBC-Lab生图网站使用技巧-assets/workflow-render-source.jpg" alt="渲染工作流原始模型图"></div>
               <div class="workflow-after"><img src="GBC-Lab生图网站使用技巧-assets/workflow-render-output.jpg" alt="城市生态湿地公园渲染结果"></div>
               <span class="workflow-image-label source">原图 · MODEL</span><span class="workflow-image-label output">生成图 · RENDER</span><span class="workflow-divider" aria-hidden="true"></span>
@@ -2321,7 +2263,7 @@
           </article>
           <aside class="workflow-prompt-panel" style="background:var(--lime)">
             <h3>基础改图指令</h3>
-            <div class="workflow-prompt-text">将这张模型图转换为真实风格渲染图。模型树需要替换为真实风格的树，图中黑色部分均为外围城市建筑。不要改变图片视角和比例，有真实的光影效果。</div>
+            <div class="workflow-prompt-text">将这张模型图转换为真实风格渲染图，参考ASLA竞赛获奖作品风格。模型树需要替换为真实风格的树，图中黑色部分均为外围城市建筑。不要改变图片视角和比例，有真实的光影效果。<div><br></div><div>【画面描述】</div></div>
             <div class="workflow-rule-list"><div class="workflow-rule">模型树替换为真实树木</div><div class="workflow-rule">黑色体块定义为城市建筑</div><div class="workflow-rule">锁定视角与画面比例</div></div>
             <div class="workflow-model-row"><span>使用模型</span><span class="workflow-model-badge">GPT Image 2</span></div>
           </aside>
@@ -2331,12 +2273,12 @@
       <!-- =========================================
            SLIDE 23 — RENDER PROMPT BLUEPRINT
            ========================================= -->
-      <section class="slide" aria-label="渲染提示词拆解" data-title="渲染提示词拆解">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">RENDER PROMPT · BLUEPRINT</span><h2 class="reveal" style="--delay:.08s">长提示词不要堆成一段，要拆成五个决策层</h2></div><p class="slide-kicker reveal" style="--delay:.16s">场景 → 细节 → 城市边界 → 光线 → 色彩与质量</p></header>
+      <section class="slide" aria-label="渲染提示词拆解" data-title="渲染提示词拆解" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">RENDER PROMPT · BLUEPRINT</span><h2 class="reveal" style="--delay:.08s">画面描述可分层说明</h2></div><p class="slide-kicker reveal" style="--delay:.16s"><br></p></header>
         <div class="render-prompt-grid reveal" style="--delay:.14s">
-          <article class="render-prompt-card" style="--card-color:var(--coral)"><span class="prompt-no">01</span><h3>场景骨架</h3><p>整体为高空鸟瞰的现代城市生态湿地公园3D渲染图。画面中央是一个充满有机线条的生态公园，拥有蜿蜒交错的清澈湖泊、大片翠绿的弧形草坪以及茂密的森林植被。</p></article>
-          <article class="render-prompt-card" style="--card-color:var(--sky)"><span class="prompt-no">02</span><h3>细节与尺度</h3><p>湖面平静，泛着微弱的波纹，零星分布着几艘划行的小木船，数座简约的木质步行桥和蜿蜒的林荫步道将不同的绿洲连接起来，步道上有微缩的散步行人。</p></article>
-          <article class="render-prompt-card" style="--card-color:var(--lime)"><span class="prompt-no">03</span><h3>城市边界</h3><p>公园的外围环绕着极简主义风格的白色块状概念建筑物，代表着现代都市的规划结构。</p></article>
+          <article class="render-prompt-card" style="--card-color:var(--coral)"><span class="prompt-no">01</span><h3>场景骨架</h3><p>整体为高空鸟瞰的现代城市生态湿地公园3D渲染图。</p></article>
+          <article class="render-prompt-card" style="--card-color:var(--sky)"><span class="prompt-no">02</span><h3>图面内容：内部细节</h3><p>画面中央是一个充满有机线条的生态公园，拥有蜿蜒交错的清澈湖泊、大片翠绿的弧形草坪以及茂密的森林植被。湖面平静，泛着微弱的波纹，零星分布着几艘划行的小木船，数座简约的木质步行桥和蜿蜒的林荫步道将不同的绿洲连接起来，步道上有微缩的散步行人。</p></article>
+          <article class="render-prompt-card" style="--card-color:var(--lime)"><span class="prompt-no">03</span><h3>图面内容：周边环境</h3><p>公园的外围环绕着极简主义风格的白色块状概念建筑物，代表着现代都市的规划结构。</p></article>
           <article class="render-prompt-card wide" style="--card-color:var(--lavender)"><span class="prompt-no">04</span><h3>光线与氛围</h3><p>光线为清晨的柔和漫反射自然光，空气中弥漫着一层淡淡的薄雾，营造出宁静、生态、宜居的氛围。</p></article>
           <article class="render-prompt-card wide" style="--card-color:var(--yellow)"><span class="prompt-no">05</span><h3>色彩与质量</h3><p>色彩以充满生机的树木绿色、湖泊的深青色以及建筑的纯净白色为主，色调清新、自然且低饱和度。水体具有逼真的倒影，植被质感细腻，整体画面干净整洁，是一幅高精度的景观设计与城市规划视觉效果图。</p></article>
         </div>
@@ -2345,11 +2287,11 @@
       <!-- =========================================
            SLIDE 24 — WORKFLOW CASE: CV PORTRAIT SWAP
            ========================================= -->
-      <section class="slide" aria-label="简历换人像工作流案例" data-title="简历换人像工作流案例">
-        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">WORKFLOW 04 · CV PORTRAIT</span><h2 class="reveal" style="--delay:.08s">只换人像，不让模型重做整份简历</h2></div><p class="slide-kicker reveal" style="--delay:.16s">模板与结果比例一致；参考照只提供人物身份</p></header>
+      <section class="slide" aria-label="简历换人像工作流案例" data-title="简历换人像工作流案例" aria-hidden="true">
+        <header class="slide-header"><div class="title-wrap"><span class="section-tag reveal">CASE 04 · CV PORTRAIT</span><h2 class="reveal" style="--delay:.08s">只换人像，无需重做整份简历</h2></div><p class="slide-kicker reveal" style="--delay:.16s">模板与结果比例一致<div>参考照只提供人物身份</div></p></header>
         <div class="workflow-case-layout reveal" style="--delay:.14s">
-          <article class="workflow-compare-card" data-workflow-compare data-default="50">
-            <div class="workflow-compare-viewport" data-fit="contain">
+          <article class="workflow-compare-card" data-workflow-compare="" data-default="50">
+            <div class="workflow-compare-viewport" data-fit="contain" style="--split: 50%;">
               <div class="workflow-base"><img src="GBC-Lab生图网站使用技巧-assets/workflow-resume-template.jpg" alt="原始男生头像简历模板"></div>
               <div class="workflow-after"><img src="GBC-Lab生图网站使用技巧-assets/workflow-resume-output.jpg" alt="替换为女生头像后的简历"></div>
               <span class="workflow-image-label source">原图 · TEMPLATE</span><span class="workflow-image-label output">生成图 · SWAPPED</span><span class="workflow-divider" aria-hidden="true"></span>
@@ -2369,9 +2311,9 @@
       <!-- =========================================
            SLIDE 26 — CLOSING
            ========================================= -->
-      <section class="slide summary-slide" aria-label="结束页" data-title="结束页">
+      <section class="slide summary-slide" aria-label="结束页" data-title="结束页" aria-hidden="true">
         <div class="confetti-pill float-slow" style="left:92px;top:122px;background:var(--coral);--rot:-10deg">开始</div><div class="confetti-pill float-slow" style="right:110px;top:110px;background:var(--lime);--rot:12deg">画布</div><div class="confetti-pill circle float-slow" style="left:176px;bottom:120px;background:var(--sky);--rot:8deg">∞</div><div class="confetti-pill float-slow" style="right:110px;bottom:150px;background:var(--lavender);--rot:-8deg">反应堆</div><div class="confetti-pill float-slow" style="left:760px;bottom:58px;background:var(--yellow);--rot:4deg">下一步</div>
-        <div class="summary-core"><span class="section-tag reveal">READY TO CREATE</span><h2 class="summary-title reveal" style="--delay:.08s;font-size:106px" data-editable="true">让灵感进入画布<br>让流程留下方法</h2><p class="subtitle reveal" style="--delay:.18s;margin-top:28px;font-size:28px" data-editable="true">打开 GBC-Lab，选择一个真实任务，从一张参考图开始。</p><div class="summary-equation reveal" style="--delay:.26s"><span class="formula-pill">注册</span><span class="formula-plus">→</span><span class="formula-pill">画布</span><span class="formula-plus">→</span><span class="formula-pill">反应堆</span><span class="formula-plus">→</span><span class="formula-pill">工作流</span></div></div>
+        <div class="summary-core"><span class="section-tag reveal">READY TO CREATE</span><h2 class="summary-title reveal" style="--delay:.08s;font-size:106px">让灵感进入画布<br>让生图更加可控</h2><p class="subtitle reveal" style="--delay:.18s;margin-top:28px;font-size:28px">打开 GBC-Lab，从一张参考图开始，开启一次灵感碰撞。</p><div class="summary-equation reveal" style="--delay:.26s"><span class="formula-pill">注册</span><span class="formula-plus">→</span><span class="formula-pill">画布</span><span class="formula-plus">→</span><span class="formula-pill">反应堆</span><span class="formula-plus">→</span><span class="formula-pill">工作流</span></div></div>
       </section>
 
       <!-- === CAPSULE NAVIGATION CHROME === -->
@@ -2383,11 +2325,6 @@
 
   <!-- === GLOBAL GRAIN === -->
   <div class="grain-overlay" aria-hidden="true"></div>
-
-  <!-- === INLINE EDITING CONTROLS === -->
-  <div class="edit-hotzone" title="点击或按 E 进入编辑模式"></div>
-  <button class="edit-toggle" id="editToggle" type="button" title="编辑模式（E）" aria-label="切换编辑模式">✎</button>
-  <button class="save-copy" id="saveCopy" type="button" title="下载当前 HTML 副本" aria-label="下载当前 HTML 副本">↓</button>
 
   <script>
     /* ===========================================
@@ -2437,7 +2374,7 @@
 
       setupKeyboardNav() {
         document.addEventListener('keydown', (event) => {
-          const editingText = event.target && event.target.matches && event.target.matches('input, textarea, [contenteditable="true"]');
+          const editingText = event.target && event.target.matches && event.target.matches('input, textarea');
           if (editingText) return;
           if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
             event.preventDefault();
@@ -2472,7 +2409,7 @@
 
       setupWheelNav() {
         document.addEventListener('wheel', (event) => {
-          if (event.target && event.target.matches && event.target.matches('input, textarea, [contenteditable="true"]')) return;
+          if (event.target && event.target.matches && event.target.matches('input, textarea')) return;
           if (this.wheelLocked || Math.abs(event.deltaY) < 24) return;
           this.wheelLocked = true;
           event.deltaY > 0 ? this.next() : this.previous();
@@ -2502,146 +2439,12 @@
         });
         this.counter.textContent = String(this.currentSlide + 1).padStart(2, '0') + ' / ' + String(this.slides.length).padStart(2, '0');
         const activeSlide = this.slides[this.currentSlide];
-        document.title = (activeSlide.dataset.title || activeSlide.getAttribute('aria-label') || '演示') + ' · GBC-Lab 生图网站使用技巧';
+        document.title = (activeSlide.dataset.title || activeSlide.getAttribute('aria-label') || '演示') + ' · GBC-Lab 生图网站操作指南';
         history.replaceState(null, '', '#slide-' + (this.currentSlide + 1));
         activeSlide.dispatchEvent(new CustomEvent('slideenter'));
       }
     }
 
-    /* ===========================================
-       INLINE EDITOR
-       E 键切换编辑；Ctrl/Cmd+S 保存到 localStorage；按钮下载 HTML 副本
-       =========================================== */
-    class SlideEditor {
-      constructor() {
-        this.isActive = false;
-        this.storageKey = 'gbc-lab-skills-course-edits-v3';
-        this.previousStorageKey = 'gbc-lab-skills-course-edits-v2';
-        this.legacyStorageKey = 'gbc-lab-skills-course-edits-v1';
-        this.slides = Array.from(document.querySelectorAll('#deckStage > .slide'));
-        this.legacyEditables = this.slides.flatMap((slide) => Array.from(slide.querySelectorAll('[data-editable="true"]')));
-        this.editables = this.collectStaticText();
-        this.load();
-        this.bindSaveEvents();
-      }
-
-      collectStaticText() {
-        const excludedSelector = [
-          'button',
-          'a',
-          'input',
-          'textarea',
-          'select',
-          'option',
-          'script',
-          'style',
-          'noscript',
-          'svg',
-          'canvas',
-          'video',
-          '[data-no-edit="true"]',
-          '#walkthroughCaption',
-          '.reactor-pane.output',
-          '.validator-result'
-        ].join(',');
-
-        const editables = [];
-        this.slides.forEach((slide, slideIndex) => {
-          let textIndex = 0;
-          Array.from(slide.querySelectorAll('*')).forEach((element) => {
-            if (element.closest(excludedSelector)) return;
-            const hasDirectText = Array.from(element.childNodes).some((node) => (
-              node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0
-            ));
-            if (!hasDirectText && element.dataset.editable !== 'true') return;
-
-            textIndex += 1;
-            element.dataset.editable = 'true';
-            const revision = slide.dataset.editRevision ? ':rev-' + slide.dataset.editRevision : '';
-            element.dataset.editKey = 'slide:' + encodeURIComponent(slide.dataset.title || 'page-' + (slideIndex + 1)) + revision + ':text-' + textIndex;
-            const currentPage = slideIndex + 1;
-            const previousPage = currentPage <= 18 ? currentPage : currentPage === 25 ? 24 : currentPage === 26 ? 25 : null;
-            element.dataset.previousEditKey = previousPage ? 'slide-' + previousPage + '-text-' + textIndex : '';
-            editables.push(element);
-          });
-        });
-        return editables;
-      }
-
-      toggleEditMode() {
-        this.isActive = !this.isActive;
-        document.body.classList.toggle('editing', this.isActive);
-        document.getElementById('editToggle').classList.toggle('active', this.isActive);
-        document.getElementById('saveCopy').classList.toggle('show', this.isActive);
-        this.editables.forEach((element) => element.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
-        if (!this.isActive) this.save();
-      }
-
-      bindSaveEvents() {
-        document.addEventListener('input', (event) => {
-          if (this.isActive && event.target && event.target.matches('[data-editable="true"]')) this.save();
-        });
-        document.addEventListener('keydown', (event) => {
-          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-            event.preventDefault();
-            this.save();
-          }
-        });
-      }
-
-      save() {
-        const values = Object.fromEntries(this.editables.map((element) => [element.dataset.editKey, element.innerHTML]));
-        localStorage.setItem(this.storageKey, JSON.stringify(values));
-      }
-
-      load() {
-        try {
-          const values = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
-          if (values && typeof values === 'object' && !Array.isArray(values)) {
-            this.editables.forEach((element) => {
-              const key = element.dataset.editKey;
-              if (Object.prototype.hasOwnProperty.call(values, key)) element.innerHTML = values[key];
-            });
-            return;
-          }
-
-          const previousValues = JSON.parse(localStorage.getItem(this.previousStorageKey) || 'null');
-          if (previousValues && typeof previousValues === 'object' && !Array.isArray(previousValues)) {
-            this.editables.forEach((element) => {
-              const key = element.dataset.previousEditKey;
-              if (key && Object.prototype.hasOwnProperty.call(previousValues, key)) element.innerHTML = previousValues[key];
-            });
-            this.save();
-            return;
-          }
-
-          const legacyValues = JSON.parse(localStorage.getItem(this.legacyStorageKey) || 'null');
-          if (Array.isArray(legacyValues) && legacyValues.length === this.legacyEditables.length) {
-            this.legacyEditables.forEach((element, index) => { element.innerHTML = legacyValues[index]; });
-            this.save();
-          }
-        } catch (error) {
-          console.warn('无法恢复本地编辑内容', error);
-        }
-      }
-
-      downloadCopy() {
-        this.save();
-        const clone = document.documentElement.cloneNode(true);
-        clone.querySelectorAll('[contenteditable="true"]').forEach((element) => element.setAttribute('contenteditable', 'false'));
-        clone.querySelector('body').classList.remove('editing');
-        const clonedDots = clone.querySelector('#stageDots');
-        if (clonedDots) clonedDots.innerHTML = '';
-        const html = '<!DOCTYPE html>\n' + clone.outerHTML;
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = 'GBC-Lab生图网站使用技巧-已编辑.html';
-        anchor.click();
-        URL.revokeObjectURL(url);
-      }
-    }
 
     /* ===========================================
        REGISTRATION WALKTHROUGH COMPONENT
@@ -2868,10 +2671,9 @@
     }
 
     /* ===========================================
-       BOOTSTRAP & EDIT CONTROL HOVER LOGIC
+       BOOTSTRAP
        =========================================== */
     const presentation = new SlidePresentation();
-    const editor = new SlideEditor();
     const registration = new RegistrationWalkthrough(document.getElementById('registrationDemo'));
     const registrationSlide = document.querySelector('[data-title="注册流程动画"]');
     registrationSlide.addEventListener('slideenter', () => registration.play());
@@ -2884,42 +2686,9 @@
     setupJsonValidator();
     if (presentation.currentSlide === 3) registration.play();
     document.documentElement.dataset.slides = String(presentation.slides.length);
-    document.documentElement.dataset.components = 'registration,semantic-camera,comparison-lens,workflow-comparison,inline-editor';
-    const hotzone = document.querySelector('.edit-hotzone');
-    const editToggle = document.getElementById('editToggle');
-    const saveCopy = document.getElementById('saveCopy');
-    let hideTimeout = null;
+    document.documentElement.dataset.components = 'registration,semantic-camera,comparison-lens,workflow-comparison';
 
-    function showEditControls() {
-      clearTimeout(hideTimeout);
-      editToggle.classList.add('show');
-      if (editor.isActive) saveCopy.classList.add('show');
-    }
-
-    function scheduleHideControls() {
-      hideTimeout = window.setTimeout(() => {
-        if (!editor.isActive) {
-          editToggle.classList.remove('show');
-          saveCopy.classList.remove('show');
-        }
-      }, 400);
-    }
-
-    hotzone.addEventListener('mouseenter', showEditControls);
-    hotzone.addEventListener('mouseleave', scheduleHideControls);
-    hotzone.addEventListener('click', () => editor.toggleEditMode());
-    editToggle.addEventListener('mouseenter', showEditControls);
-    editToggle.addEventListener('mouseleave', scheduleHideControls);
-    editToggle.addEventListener('click', () => editor.toggleEditMode());
-    saveCopy.addEventListener('mouseenter', showEditControls);
-    saveCopy.addEventListener('mouseleave', scheduleHideControls);
-    saveCopy.addEventListener('click', () => editor.downloadCopy());
-
-    document.addEventListener('keydown', (event) => {
-      const editingText = event.target && event.target.matches && event.target.matches('input, textarea, [contenteditable="true"]');
-      if (false && (event.key === 'e' || event.key === 'E') && !editingText) editor.toggleEditMode();
-      if (event.key === 'Escape' && editor.isActive) editor.toggleEditMode();
-    });
   </script>
-</body>
-</html>
+
+
+</body></html>
